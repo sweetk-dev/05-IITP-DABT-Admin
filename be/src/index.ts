@@ -17,6 +17,16 @@ import sequelize from './models';
 
 const app = express();
 
+// 응답 머리 기본값 — 서버 종류를 알리지 않고, 응답이 다른 형식으로 해석되거나 다른 사이트 틀 안에 실리지 않게 한다.
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
 // CORS 설정 - localhost는 무조건 허용
 const corsOrigins = [
   'http://localhost:5173',  // Vite dev server (기본)

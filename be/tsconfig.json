@@ -1,14 +1,13 @@
 {
   "compilerOptions": {
-    /* Visit https://aka.ms/tsconfig to read more about this file */
-    "target": "es2016",                                  /* Set the JavaScript language version for emitted JavaScript and include compatible library declarations. */
-    "module": "commonjs",                                /* Specify what module code is generated. */
-    "outDir": "dist",                                   /* 빌드 결과를 dist/ 폴더에 생성 */
-    "rootDir": "src",                                   /* 소스는 src/ 폴더 기준 */
+    "target": "es2016",
+    "module": "commonjs",
+    "outDir": "dist",
+    "rootDir": "src",
     "baseUrl": ".",
-    "esModuleInterop": true,                             /* Emit additional JavaScript to ease support for importing CommonJS modules. This enables 'allowSyntheticDefaultImports' for type compatibility. */
-    "forceConsistentCasingInFileNames": true,            /* Ensure that casing is correct in imports. */
-    "strict": true,                                      /* strict 묶음 — 아래 개별 옵션도 명시 */
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
     "strictFunctionTypes": true,
@@ -17,7 +16,6 @@
     "noImplicitThis": true,
     "useUnknownInCatchVariables": true,
     "alwaysStrict": true,
-    "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
-  },
-
+    "skipLibCheck": true
+  }
 }

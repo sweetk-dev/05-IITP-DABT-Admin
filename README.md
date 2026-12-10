@@ -1,6 +1,6 @@
 # IITP DABT Admin
 
-![version](https://img.shields.io/badge/version-v1.3.1-blue)
+![version](https://img.shields.io/badge/version-v1.3.2-blue)
 
 IITP DABT (Data API Business Tool) Admin 시스템입니다.
 

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { accessLogMiddleware } from './accessLogMiddleware';
 import { trimMiddleware } from './trimMiddleware';
-import { authMiddleware, adminAuthMiddleware } from './authMiddleware';
+import { authMiddleware, adminAuthMiddleware, userAuthMiddleware, optionalUserAuthMiddleware } from './authMiddleware';
 import { accessLogger } from '../utils/logger';
 
 /**
@@ -38,7 +38,7 @@ export const optionalAuthMiddleware = conditionalMiddleware(
     const h = req.headers.authorization;
     return !!h && h.startsWith('Bearer ');
   },
-  authMiddleware
+  optionalUserAuthMiddleware
 );
 
 /**
@@ -87,7 +87,7 @@ export const routerMiddleware = {
   publicOptional: [accessLogMiddleware, trimMiddleware, optionalAuthMiddleware],
   
   // 사용자 API (로그 + trim + 인증)
-  user: [accessLogMiddleware, trimMiddleware, authMiddleware],
+  user: [accessLogMiddleware, trimMiddleware, userAuthMiddleware],
   
   // 관리자 API (로그 + trim + 관리자 인증)
   admin: [accessLogMiddleware, trimMiddleware, adminAuthMiddleware],

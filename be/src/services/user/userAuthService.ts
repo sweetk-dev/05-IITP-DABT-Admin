@@ -158,7 +158,8 @@ export const refreshUserToken = async (refreshToken: string, ipAddr?: string, us
   try {
     // Refresh Token 검증
     const payload = verifyToken(refreshToken);
-    if (!payload || payload.userType !== 'U') {
+    // 접근 토큰으로는 재발급하지 않는다(용도 표시가 없는 것은 구분을 넣기 전에 발급된 재발급 토큰)
+    if (!payload || payload.userType !== 'U' || payload.use === 'access') {
       throw new Error('INVALID_REFRESH_TOKEN');
     }
 

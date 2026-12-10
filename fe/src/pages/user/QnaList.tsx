@@ -19,6 +19,7 @@ import { SPACING } from '../../constants/spacing';
 import { useDataFetching } from '../../hooks/useDataFetching';
 import { usePagination } from '../../hooks/usePagination';
 import { getUserQnaList, getUserQnaListByType, getCommonCodesByGroupId } from '../../api';
+import { isUserAuthenticated } from '../../store/auth';
 import { formatLocaleDate } from '../../utils/date';
 import {COMMON_CODE_GROUPS} from '@iitp-dabt/common';
 
@@ -91,15 +92,15 @@ export default function QnaList() {
   const maskAuthorName = (name: string) => (name.length <= 2 ? name : name.charAt(0) + '*'.repeat(name.length - 2) + name.charAt(name.length - 1));
 
   const handleCreateQna = () => {
-    const isLoggedIn = localStorage.getItem('accessToken');
+    const isLoggedIn = isUserAuthenticated();
     const currentPath = location.pathname + (location.search || '');
     if (!isLoggedIn) {
-      try { sessionStorage.setItem('returnTo', '/user/qna/create'); } catch {}
-      try { sessionStorage.setItem('returnAfterCreate', currentPath); } catch {}
+      try { sessionStorage.setItem('returnTo', '/user/qna/create'); } catch (e) { console.debug('[ignored]', e); }
+      try { sessionStorage.setItem('returnAfterCreate', currentPath); } catch (e) { console.debug('[ignored]', e); }
       navigate('/login', { state: { from: '/user/qna/create' } });
       return;
     }
-    try { sessionStorage.setItem('returnAfterCreate', currentPath); } catch {}
+    try { sessionStorage.setItem('returnAfterCreate', currentPath); } catch (e) { console.debug('[ignored]', e); }
     navigate('/user/qna/create', { state: { returnTo: currentPath } });
   };
 

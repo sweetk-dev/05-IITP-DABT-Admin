@@ -521,38 +521,6 @@ export async function findOpenApiAuthKeyById(apiId: number): Promise<OpenApiAuth
 }
 
 /**
- * OpenAPI 인증 키 생성 (관리자용)
- */
-export async function createOpenApiAuthKey(authKeyData: {
-  userId: number;
-  keyName: string;
-  keyDesc?: string;
-  extensionDays: number;
-  createdBy: string;
-}): Promise<{ apiId: number }> {
-  const { userId, keyName, keyDesc, extensionDays, createdBy } = authKeyData;
-  
-  // 기본 기간 설정 (현재 시간부터 extensionDays 후까지)
-  const startDt = new Date();
-  const endDt = new Date(startDt.getTime() + extensionDays * 24 * 60 * 60 * 1000);
-  
-  // 임시 인증키 생성 (실제로는 generateAuthKey 함수 사용)
-  const authKey = `API_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  
-  const result = await createAuthKey({
-    userId,
-    authKey,
-    keyName,
-    keyDesc: keyDesc || '',
-    startDt,
-    endDt,
-    createdBy
-  });
-  
-  return { apiId: result.keyId };
-}
-
-/**
  * OpenAPI 인증 키 수정 (관리자용)
  */
 export async function updateOpenApiAuthKey(apiId: number, updateData: {

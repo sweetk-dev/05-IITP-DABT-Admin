@@ -34,7 +34,7 @@ export default function AdminLogin() {
           targetPath = RouteUtils.getRelativePath(saved);
           sessionStorage.removeItem('returnTo');
         }
-      } catch {}
+      } catch (e) { console.debug('[ignored]', e); }
       
       navigate(targetPath, { replace: true });
     }
@@ -63,7 +63,7 @@ export default function AdminLogin() {
               navigate(relativePath, { replace: true });
               return;
             }
-          } catch {}
+          } catch (e) { console.debug('[ignored]', e); }
           navigate(ROUTES.ADMIN.DASHBOARD, { replace: true });
         },
         (errorMessage) => {

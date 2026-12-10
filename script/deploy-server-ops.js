@@ -106,7 +106,7 @@ async function copyOpsScripts() {
   if (sameHost) {
     for (const rel of scriptFiles) {
       const destFile = path.posix.join(config.opsPath, path.posix.basename(rel));
-      try { await run('chmod', ['+x', destFile]); } catch (_) {}
+      try { await run('chmod', ['+x', destFile]); } catch (_) { console.warn('[ignored]', _ && _.message ? _.message : _); }
     }
   } else {
     const sshBase = ['-p', `${config.prodPort}`, `${config.prodUser}@${config.prodHost}`];
@@ -159,7 +159,7 @@ async function deployRuntimePackageJson() {
       console.error('❌ 원격 package.json 배포 실패:', e.message);
       throw e;
     } finally {
-      try { fs.unlinkSync(tmpLocal); } catch (_) {}
+      try { fs.unlinkSync(tmpLocal); } catch (_) { console.warn('[ignored]', _ && _.message ? _.message : _); }
     }
   }
 }

@@ -96,7 +96,7 @@ export async function publicApiFetch<T = any>(
               return enhanceApiResponse<T>({ success: false, errorMessage: createUserFriendlyMessage(retryData), errorCode: retryData?.errorCode });
             }
           }
-        } catch {/* fallthrough */}
+        } catch (e) { /* fallthrough */ console.debug('[ignored]', e); }
       }
       return enhanceApiResponse<T>({ 
         success: false, 
@@ -216,7 +216,7 @@ export async function apiFetch<T = any>(
         try {
           const returnTo = window.location.pathname + window.location.search + window.location.hash;
           sessionStorage.setItem('returnTo', returnTo);
-        } catch {}
+        } catch (e) { console.debug('[ignored]', e); }
         
         // basename을 고려한 전체 URL 생성
         const fullUrl = RouteUtils.getFullUrl(redirectTo);

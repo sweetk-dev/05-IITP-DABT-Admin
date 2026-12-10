@@ -40,7 +40,7 @@ export default function Login() {
           targetPath = saved;
           sessionStorage.removeItem('returnTo');
         }
-      } catch {}
+      } catch (e) { console.debug('[ignored]', e); }
       
       navigate(targetPath || ROUTES.PUBLIC.HOME, { replace: true });
     }
@@ -72,7 +72,7 @@ export default function Login() {
               targetPath = saved;
               sessionStorage.removeItem('returnTo');
             }
-          } catch {}
+          } catch (e) { console.debug('[ignored]', e); }
           // 사용자 로그인 성공 시 명시적으로 사용자 대시보드로 이동
           navigate(targetPath || '/dashbd', { replace: true });
         },

@@ -18,8 +18,8 @@ export const useErrorHandler = (): UseErrorHandlerResult => {
   
   // 임시 더미 logout 함수 (나중에 실제 useAuth로 교체)
   const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('refreshToken');
     console.log('User logged out');
   }, []);
 

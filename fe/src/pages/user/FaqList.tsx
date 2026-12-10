@@ -70,6 +70,7 @@ export default function FaqList() {
         refetch();
       } catch (e) {
         // 조회 실패는 무시하고 UI는 그대로 유지
+        console.debug('[ignored]', e);
       }
     }
   };

@@ -11,6 +11,7 @@ interface JwtPayload {
   userId: number;
   userType: 'U' | 'A';
   role?: string;  // Admin용 역할 코드
+  use?: string;   // 'refresh' 면 재발급 전용 토큰
   iat: number;
   exp: number;
 }
@@ -32,7 +33,12 @@ export const authMiddleware: RequestHandler<any, any, any, any> = async (req, re
     }
 
     try {
-      const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
+      const decoded = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] }) as JwtPayload;
+
+      // 재발급 전용 토큰은 API 호출에 쓸 수 없다
+      if (decoded.use === 'refresh') {
+        return sendError(res, ErrorCode.INVALID_TOKEN);
+      }
 
       // 토큰 정보를 request에 추가
       req.user = {
@@ -93,6 +99,43 @@ export const authMiddleware: RequestHandler<any, any, any, any> = async (req, re
     }
   } catch (error) {
     appLogger.error('Auth middleware error:', error);
+    return sendError(res, ErrorCode.UNKNOWN_ERROR);
+  }
+};
+
+// 사용자 전용 미들웨어 — 사용자 경로는 토큰의 userId 를 사용자 계정 번호로 쓴다.
+// 관리자 토큰을 받으면 관리자 계정 번호가 같은 번호의 사용자로 읽히므로 종류가 'U' 인 토큰만 받는다.
+export const userAuthMiddleware: RequestHandler<any, any, any, any> = async (req, res, next) => {
+  try {
+    await authMiddleware(req, res, (err) => {
+      if (err) return next(err);
+
+      if (req.user?.userType !== 'U') {
+        return sendError(res, ErrorCode.FORBIDDEN);
+      }
+
+      next();
+    });
+  } catch (error) {
+    appLogger.error('User auth middleware error:', error);
+    return sendError(res, ErrorCode.UNKNOWN_ERROR);
+  }
+};
+
+// 선택 인증(공개 경로) — 사용자 토큰이면 사용자로 보고, 관리자 토큰이면 로그인하지 않은 요청으로 다룬다
+export const optionalUserAuthMiddleware: RequestHandler<any, any, any, any> = async (req, res, next) => {
+  try {
+    await authMiddleware(req, res, (err) => {
+      if (err) return next(err);
+
+      if (req.user?.userType !== 'U') {
+        req.user = undefined;
+      }
+
+      next();
+    });
+  } catch (error) {
+    appLogger.error('Optional user auth middleware error:', error);
     return sendError(res, ErrorCode.UNKNOWN_ERROR);
   }
 };

@@ -15,6 +15,7 @@ export interface TokenPayload {
   email?: string;     // 이메일 (User용)
   loginId?: string;   // 로그인 ID (Admin용)
   role?: string;      // 역할 코드 (Admin용)
+  use?: 'access' | 'refresh'; // 토큰 용도. 표시가 없는 것은 이 구분을 넣기 전에 발급된 토큰
   exp?: number;       // 만료 시간 (FE에서 접근 가능)
   iat?: number;       // 발급 시간 (FE에서 접근 가능)
 }
@@ -38,8 +39,8 @@ export const JWT_CONFIG = {
  * @param payload 토큰 페이로드
  * @returns JWT 토큰 문자열
  */
-export function generateAccessToken(payload: Omit<TokenPayload, 'exp' | 'iat'>): string {
-  return jwt.sign(payload, JWT_SECRET, {
+export function generateAccessToken(payload: Omit<TokenPayload, 'exp' | 'iat' | 'use'>): string {
+  return jwt.sign({ ...payload, use: 'access' }, JWT_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRES_IN as any,
     issuer: ISSUER,
     algorithm: ALGORITHM,
@@ -51,8 +52,12 @@ export function generateAccessToken(payload: Omit<TokenPayload, 'exp' | 'iat'>):
  * @param payload 토큰 페이로드
  * @returns JWT 토큰 문자열
  */
-export function generateRefreshToken(payload: Omit<TokenPayload, 'exp' | 'iat'>): string {
-  return jwt.sign(payload, JWT_SECRET, {
+/**
+ * 재발급 전용 토큰. `use: 'refresh'` 를 실어 접근 토큰(`use: 'access'`)과 구분한다 — 수명이 긴 재발급 토큰을
+ * API 호출에 그대로 쓰지 못하게 인증 미들웨어가 거부하고, 재발급 경로는 접근 토큰을 거부한다.
+ */
+export function generateRefreshToken(payload: Omit<TokenPayload, 'exp' | 'iat' | 'use'>): string {
+  return jwt.sign({ ...payload, use: 'refresh' }, JWT_SECRET, {
     expiresIn: REFRESH_TOKEN_EXPIRES_IN as any,
     issuer: ISSUER,
     algorithm: ALGORITHM,

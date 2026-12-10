@@ -49,7 +49,8 @@ export function validatePassword(password: string): { isValid: boolean; errorMes
   }
 
   // 허용되지 않는 특수문자 확인
-  const allowedSpecialChars = /[!@#$%^&*()_+\-=\[\]{}|;':",./<>?]/g;
+  // (정규식에 g 를 붙여 test() 를 되풀이하면 검사 위치가 이어져 두 번째 특수문자부터 결과가 어긋난다 — g 없이 쓴다)
+  const allowedSpecialChars = /[!@#$%^&*()_+\-=\[\]{}|;':",./<>?]/;
   const allSpecialChars = /[^A-Za-z0-9]/g;
   
   const allChars = password.match(allSpecialChars) || [];

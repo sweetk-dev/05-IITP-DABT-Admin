@@ -24,9 +24,9 @@ function getCurrentPrefix(forceUserType?: 'U' | 'A'): string {
     return forceUserType === 'A' ? ADMIN_PREFIX : USER_PREFIX;
   }
   
-  // localStorage에서 실제 존재하는 데이터 확인하여 자동 판단
-  const adminInfo = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
-  const userInfo = localStorage.getItem(USER_PREFIX + USER_INFO_KEY);
+  // sessionStorage 에서 실제 존재하는 데이터 확인하여 자동 판단
+  const adminInfo = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const userInfo = sessionStorage.getItem(USER_PREFIX + USER_INFO_KEY);
   
   // Admin 정보가 있으면 Admin 우선 (관리자가 활성 상태)
   if (adminInfo) {
@@ -35,7 +35,7 @@ function getCurrentPrefix(forceUserType?: 'U' | 'A'): string {
       if (parsed && parsed.userType === 'A') {
         return ADMIN_PREFIX;
       }
-    } catch {}
+    } catch (e) { console.debug('[ignored]', e); }
   }
   
   // User 정보가 있으면 User 사용
@@ -45,7 +45,7 @@ function getCurrentPrefix(forceUserType?: 'U' | 'A'): string {
       if (parsed && parsed.userType === 'U') {
         return USER_PREFIX;
       }
-    } catch {}
+    } catch (e) { console.debug('[ignored]', e); }
   }
   
   // 둘 다 없으면 User 기본값 (새 로그인 대비)
@@ -57,7 +57,7 @@ function getCurrentPrefix(forceUserType?: 'U' | 'A'): string {
  */
 export function saveUserInfo(userInfo: UserInfo) {
   const prefix = getCurrentPrefix(userInfo.userType);
-  localStorage.setItem(prefix + USER_INFO_KEY, JSON.stringify(userInfo));
+  sessionStorage.setItem(prefix + USER_INFO_KEY, JSON.stringify(userInfo));
 }
 
 /**
@@ -65,7 +65,7 @@ export function saveUserInfo(userInfo: UserInfo) {
  */
 export function getUserInfo(): UserInfo | null {
   const prefix = getCurrentPrefix();
-  const userInfoStr = localStorage.getItem(prefix + USER_INFO_KEY);
+  const userInfoStr = sessionStorage.getItem(prefix + USER_INFO_KEY);
   if (!userInfoStr) return null;
   
   try {
@@ -80,7 +80,7 @@ export function getUserInfo(): UserInfo | null {
  * Admin 사용자 정보 가져오기 (Admin 정보 직접 확인)
  */
 export function getAdminInfo(): UserInfo | null {
-  const adminInfoStr = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const adminInfoStr = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
   if (!adminInfoStr) return null;
   
   try {
@@ -95,7 +95,7 @@ export function getAdminInfo(): UserInfo | null {
  * User 사용자 정보 가져오기 (User 정보 직접 확인)
  */
 export function getUserInfoDirect(): UserInfo | null {
-  const userInfoStr = localStorage.getItem(USER_PREFIX + USER_INFO_KEY);
+  const userInfoStr = sessionStorage.getItem(USER_PREFIX + USER_INFO_KEY);
   if (!userInfoStr) return null;
   
   try {
@@ -111,15 +111,15 @@ export function getUserInfoDirect(): UserInfo | null {
  */
 export function removeUserInfo() {
   const prefix = getCurrentPrefix();
-  localStorage.removeItem(prefix + USER_INFO_KEY);
+  sessionStorage.removeItem(prefix + USER_INFO_KEY);
 }
 
 /**
  * 모든 사용자 타입의 정보 제거 (완전 초기화)
  */
 export function removeAllUserInfo() {
-  localStorage.removeItem(USER_PREFIX + USER_INFO_KEY);
-  localStorage.removeItem(ADMIN_PREFIX + USER_INFO_KEY);
+  sessionStorage.removeItem(USER_PREFIX + USER_INFO_KEY);
+  sessionStorage.removeItem(ADMIN_PREFIX + USER_INFO_KEY);
 }
 
 /**
@@ -127,7 +127,7 @@ export function removeAllUserInfo() {
  */
 export function removeUserInfoByType(userType: 'U' | 'A') {
   const prefix = userType === 'A' ? ADMIN_PREFIX : USER_PREFIX;
-  localStorage.removeItem(prefix + USER_INFO_KEY);
+  sessionStorage.removeItem(prefix + USER_INFO_KEY);
 }
 
 /**
@@ -152,25 +152,25 @@ export function getUserEmail(): string {
  */
 export function getUserType(): 'U' | 'A' | null {
   // Admin 정보 먼저 확인 (우선순위)
-  const adminInfo = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const adminInfo = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
   if (adminInfo) {
     try {
       const parsed = JSON.parse(adminInfo);
       if (parsed && parsed.userType === 'A') {
         return 'A';
       }
-    } catch {}
+    } catch (e) { console.debug('[ignored]', e); }
   }
   
   // User 정보 확인
-  const userInfo = localStorage.getItem(USER_PREFIX + USER_INFO_KEY);
+  const userInfo = sessionStorage.getItem(USER_PREFIX + USER_INFO_KEY);
   if (userInfo) {
     try {
       const parsed = JSON.parse(userInfo);
       if (parsed && parsed.userType === 'U') {
         return 'U';
       }
-    } catch {}
+    } catch (e) { console.debug('[ignored]', e); }
   }
   
   return null; // 둘 다 없으면 null
@@ -181,7 +181,7 @@ export function getUserType(): 'U' | 'A' | null {
  * @returns Admin role code (예: 'S-ADMIN', 'ADMIN', 'EDITOR', 'VIEWER')
  */
 export function getAdminRole(): string {
-  const adminInfoStr = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const adminInfoStr = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
   if (!adminInfoStr) {
     console.log('[getAdminRole] No admin info found');
     return '';
@@ -203,7 +203,7 @@ export function getAdminRole(): string {
  * @returns Admin role display name (예: 'Super Admin', 'Admin', 'Editor', 'Viewer')
  */
 export function getAdminRoleName(): string {
-  const adminInfoStr = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const adminInfoStr = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
   if (!adminInfoStr) {
     return '관리자';
   }

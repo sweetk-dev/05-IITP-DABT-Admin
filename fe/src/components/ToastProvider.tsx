@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Snackbar, Alert } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -21,6 +21,7 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [queue, setQueue] = useState<Toast[]>([]);
   const [current, setCurrent] = useState<Toast | null>(null);
+  const toastSeq = useRef(0);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -32,7 +33,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, [current, queue]);
 
   const showToast = useCallback((message: string, severity: Severity = 'info', durationMs: number = 3500) => {
-    setQueue(prev => [...prev, { id: Date.now() + Math.random(), message, severity, duration: durationMs }]);
+    toastSeq.current += 1;   // 알림 식별용 순번(보안 용도 아님)
+    setQueue(prev => [...prev, { id: toastSeq.current, message, severity, duration: durationMs }]);
   }, []);
 
   React.useEffect(() => { processQueue(); }, [processQueue]);

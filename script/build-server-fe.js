@@ -99,7 +99,7 @@ function readBuildDateSafe(baseDir) {
       const info = JSON.parse(fs.readFileSync(distPath, 'utf8'));
       return info.buildDate || undefined;
     }
-  } catch (_) {}
+  } catch (_) { console.warn('[ignored]', _ && _.message ? _.message : _); }
   return undefined;
 }
 

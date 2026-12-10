@@ -107,12 +107,13 @@ export function handleApiResponse<T>(
       setTimeout(() => {
         try {
           const returnTo = window.location.pathname + window.location.search + window.location.hash;
-          try { sessionStorage.setItem('returnTo', returnTo); } catch {}
+          try { sessionStorage.setItem('returnTo', returnTo); } catch (e) { console.debug('[ignored]', e); }
           // basename을 고려한 전체 URL 생성
           const fullUrl = RouteUtils.getFullUrl(response.redirectTo as string);
           window.location.href = fullUrl;
-        } catch {
+        } catch (e) {
           // fallback 무시
+          console.debug('[ignored]', e);
         }
       }, 100);
     }

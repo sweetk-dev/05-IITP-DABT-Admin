@@ -43,8 +43,8 @@ export function saveTokens(accessToken: string, refreshToken: string) {
   }
   
   const prefix = getCurrentPrefix();
-  localStorage.setItem(prefix + ACCESS_TOKEN_KEY, accessToken);
-  localStorage.setItem(prefix + REFRESH_TOKEN_KEY, refreshToken);
+  sessionStorage.setItem(prefix + ACCESS_TOKEN_KEY, accessToken);
+  sessionStorage.setItem(prefix + REFRESH_TOKEN_KEY, refreshToken);
 }
 
 /**
@@ -52,7 +52,7 @@ export function saveTokens(accessToken: string, refreshToken: string) {
  */
 export function getAccessToken(): string | null {
   const prefix = getCurrentPrefix();
-  const token = localStorage.getItem(prefix + ACCESS_TOKEN_KEY);
+  const token = sessionStorage.getItem(prefix + ACCESS_TOKEN_KEY);
   if (!token || !isValidTokenFormat(token)) {
     return null;
   }
@@ -64,7 +64,7 @@ export function getAccessToken(): string | null {
  */
 export function getRefreshToken(): string | null {
   const prefix = getCurrentPrefix();
-  const token = localStorage.getItem(prefix + REFRESH_TOKEN_KEY);
+  const token = sessionStorage.getItem(prefix + REFRESH_TOKEN_KEY);
   if (!token || !isValidTokenFormat(token)) {
     return null;
   }
@@ -76,8 +76,8 @@ export function getRefreshToken(): string | null {
  */
 export function removeTokens() {
   const prefix = getCurrentPrefix();
-  localStorage.removeItem(prefix + ACCESS_TOKEN_KEY);
-  localStorage.removeItem(prefix + REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(prefix + ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(prefix + REFRESH_TOKEN_KEY);
 }
 
 /**
@@ -85,12 +85,12 @@ export function removeTokens() {
  */
 export function removeAllTokens() {
   // User 토큰 제거
-  localStorage.removeItem(USER_PREFIX + ACCESS_TOKEN_KEY);
-  localStorage.removeItem(USER_PREFIX + REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(USER_PREFIX + ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(USER_PREFIX + REFRESH_TOKEN_KEY);
   
   // Admin 토큰 제거
-  localStorage.removeItem(ADMIN_PREFIX + ACCESS_TOKEN_KEY);
-  localStorage.removeItem(ADMIN_PREFIX + REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(ADMIN_PREFIX + ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(ADMIN_PREFIX + REFRESH_TOKEN_KEY);
 }
 
 /**
@@ -98,8 +98,8 @@ export function removeAllTokens() {
  */
 export function removeTokensByType(userType: 'U' | 'A') {
   const prefix = userType === 'A' ? ADMIN_PREFIX : USER_PREFIX;
-  localStorage.removeItem(prefix + ACCESS_TOKEN_KEY);
-  localStorage.removeItem(prefix + REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(prefix + ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(prefix + REFRESH_TOKEN_KEY);
 }
 
 /**
@@ -160,15 +160,15 @@ export function isAuthenticated(): boolean {
  */
 export function isUserAuthenticated(): boolean {
   // User 토큰 직접 확인
-  const userAccessToken = localStorage.getItem(USER_PREFIX + ACCESS_TOKEN_KEY);
-  const userRefreshToken = localStorage.getItem(USER_PREFIX + REFRESH_TOKEN_KEY);
+  const userAccessToken = sessionStorage.getItem(USER_PREFIX + ACCESS_TOKEN_KEY);
+  const userRefreshToken = sessionStorage.getItem(USER_PREFIX + REFRESH_TOKEN_KEY);
   
   // User 토큰이 있고 유효한지 확인
   const hasValidUserToken = (userAccessToken && !isTokenExpired(userAccessToken)) || 
                            (userRefreshToken && !isTokenExpired(userRefreshToken));
   
   // User 정보도 있는지 확인
-  const userInfo = localStorage.getItem(USER_PREFIX + USER_INFO_KEY);
+  const userInfo = sessionStorage.getItem(USER_PREFIX + USER_INFO_KEY);
   const hasUserInfo = !!userInfo;
   
   return !!(hasValidUserToken && hasUserInfo);
@@ -179,15 +179,15 @@ export function isUserAuthenticated(): boolean {
  */
 export function isAdminAuthenticated(): boolean {
   // Admin 토큰 직접 확인
-  const adminAccessToken = localStorage.getItem(ADMIN_PREFIX + ACCESS_TOKEN_KEY);
-  const adminRefreshToken = localStorage.getItem(ADMIN_PREFIX + REFRESH_TOKEN_KEY);
+  const adminAccessToken = sessionStorage.getItem(ADMIN_PREFIX + ACCESS_TOKEN_KEY);
+  const adminRefreshToken = sessionStorage.getItem(ADMIN_PREFIX + REFRESH_TOKEN_KEY);
   
   // Admin 토큰이 있고 유효한지 확인
   const hasValidAdminToken = (adminAccessToken && !isTokenExpired(adminAccessToken)) || 
                             (adminRefreshToken && !isTokenExpired(adminRefreshToken));
   
   // Admin 정보도 있는지 확인
-  const adminInfo = localStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
+  const adminInfo = sessionStorage.getItem(ADMIN_PREFIX + USER_INFO_KEY);
   const hasAdminInfo = !!adminInfo;
   
   return !!(hasValidAdminToken && hasAdminInfo);
@@ -216,14 +216,14 @@ export function validateAndCleanTokens(): void {
   // 유효하지 않은 형식의 토큰 제거
   if (accessToken && !isValidTokenFormat(accessToken)) {
     console.warn('Invalid access token format, removing');
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     clearLoginInfo(); // 사용자 정보도 함께 제거
     return;
   }
   
   if (refreshToken && !isValidTokenFormat(refreshToken)) {
     console.warn('Invalid refresh token format, removing');
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
     clearLoginInfo(); // 사용자 정보도 함께 제거
     return;
   }

@@ -101,7 +101,7 @@ export const QnaCreate: React.FC<QnaCreateProps> = ({ id = 'qna-create' }) => {
               target = saved;
               sessionStorage.removeItem('returnAfterCreate');
             }
-          } catch {}
+          } catch (e) { console.debug('[ignored]', e); }
           navigate(target || ROUTES.USER.DASHBOARD, { replace: true });
         },
         (errorMessage) => {

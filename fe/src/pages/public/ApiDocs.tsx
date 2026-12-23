@@ -167,31 +167,37 @@ function SectionPage({ section }: { section: ApiSection }) {
 
 function OperationPage({ section, op }: { section: ApiSection; op: ApiOperation }) {
   const next = section.operations[section.operations.indexOf(op) + 1];
-  const toc = [
-    ...(op.params.length ? [['params', '요청 변수']] : []),
-    ['request', '요청 예제'],
-    ...(op.example !== undefined ? [['response', '응답 예제']] : []),
-    ...(op.fields.length ? [['fields', '응답 항목']] : []),
-    ['errors', '오류'],
-  ];
+  const others = section.operations.filter((item) => item !== op);
   return (
-    <div className="dc-doc">
-      <div>
+    <div className="dc-doc op">
+      <div className="dc-op-head">
         <Crumb section={section} title={op.title} />
         <h1>{op.title}</h1>
         {op.desc && <p className="dc-lead" style={{ whiteSpace: 'pre-line' }}>{op.desc}</p>}
-        <details className="dc-mtoc">
-          <summary>이 문서의 목차<Icon name="down" size={18} /></summary>
-          <nav aria-label="목차와 같은 주제의 문서">
-            {toc.map(([id, title]) => <Link key={id} to={`#${id}`}>{title}</Link>)}
-            {section.operations.length > 1 && <strong>{section.name}의 다른 문서</strong>}
-            {section.operations.filter((item) => item !== op).map((item) => <Link key={item.id} to={operationUrl(section, item)}>{item.title}</Link>)}
-          </nav>
-        </details>
+        {others.length > 0 && (
+          <details className="dc-mtoc">
+            <summary>{section.name}의 다른 문서 {others.length}개<Icon name="down" size={18} /></summary>
+            <nav aria-label={`${section.name}의 다른 문서`}>
+              {others.map((item) => <Link key={item.id} to={operationUrl(section, item)}>{item.title}</Link>)}
+            </nav>
+          </details>
+        )}
         <div className="dc-path">
           <code><Tag tone="blue">{op.method}</Tag><PathText path={op.path} /></code>
           <CopyButton className="dc-btn sm" text={`${OPEN_API_SERVER_URL}${op.path}`} idle="주소 복사" />
         </div>
+      </div>
+      <section className="dc-op-code" aria-label="요청과 응답 예제">
+        <h2 id="request">요청 예제</h2>
+        <RequestExample curl={toCurl(op)} js={toFetch(op)} />
+        {op.example !== undefined && (
+          <>
+            <h2 id="response">응답 예제</h2>
+            <ResponseExample value={op.example} />
+          </>
+        )}
+      </section>
+      <div className="dc-op-body">
         {op.params.length > 0 && (
           <>
             <h2 id="params">요청 변수</h2>
@@ -210,14 +216,6 @@ function OperationPage({ section, op }: { section: ApiSection; op: ApiOperation 
             </table>
           </>
         )}
-        <h2 id="request">요청 예제</h2>
-        <RequestExample curl={toCurl(op)} js={toFetch(op)} />
-        {op.example !== undefined && (
-          <>
-            <h2 id="response">응답 예제</h2>
-            <ResponseExample value={op.example} />
-          </>
-        )}
         {op.fields.length > 0 && (
           <>
             <h2 id="fields">응답 항목</h2>
@@ -233,7 +231,6 @@ function OperationPage({ section, op }: { section: ApiSection; op: ApiOperation 
           <Link className="dc-next" to={operationUrl(section, next)}><span><small>다음 문서</small>{next.title}</span><Icon name="right" size={22} /></Link>
         )}
       </div>
-      <Toc items={toc} />
     </div>
   );
 }

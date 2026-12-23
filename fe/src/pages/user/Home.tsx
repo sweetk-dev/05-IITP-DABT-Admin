@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { getHomeNoticeList } from '../../api';
-import { Json, PathText, dotDate } from '../../components/user/ui';
+import { Icon, Json, PathText, dotDate } from '../../components/user/ui';
 import { API_GROUPS } from '../../constants/apiCatalog';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { useOpenApiSpec } from '../../hooks/useOpenApiSpec';
@@ -25,12 +25,22 @@ const EXAMPLES = [
   },
 ];
 
-const STEPS = [
-  ['회원가입', '이메일로 가입하고 로그인합니다.'],
-  ['인증키 신청', '사용 목적과 기간을 적습니다.'],
-  ['승인 확인', '담당자가 검토한 뒤 승인합니다.'],
-  ['첫 요청 보내기', '발급받은 키를 X-API-KEY 헤더에 넣습니다.'],
-];
+/** 홈의 API 찾기. 문서 화면의 검색으로 넘긴다. */
+function FindApi() {
+  const navigate = useNavigate();
+  const [value, setValue] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = value.trim();
+    navigate(q ? `${ROUTES.PUBLIC.DOCS}?q=${encodeURIComponent(q)}` : ROUTES.PUBLIC.DOCS);
+  };
+  return (
+    <form role="search" aria-label="API 목록" className="dc-find big" onSubmit={submit}>
+      <Icon name="search" />
+      <input type="search" aria-label="API 검색" placeholder="예: 엘리베이터" value={value} onChange={(e) => setValue(e.target.value)} />
+    </form>
+  );
+}
 
 function ServerStatus() {
   const { status, checkedAt } = useOpenApiSpec();
@@ -56,6 +66,9 @@ function ServerStatus() {
 export default function Home() {
   const [example, setExample] = useState(EXAMPLES[0]);
   const notices = useAsyncData(() => getHomeNoticeList());
+  const { spec } = useOpenApiSpec();
+  const countOf = (slug: string) => spec?.sections.find((section) => section.slug === slug)?.operations.length ?? 0;
+  const total = spec?.sections.reduce((sum, section) => sum + section.operations.length, 0) ?? 0;
   const noticeItems = notices.data?.notices?.slice(0, 4) ?? [];
 
   return (
@@ -68,6 +81,7 @@ export default function Home() {
             <Link className="dc-btn pri" to={ROUTES.USER.OPEN_API_MANAGEMENT}>인증키 신청</Link>
             <Link className="dc-btn" to={ROUTES.PUBLIC.DOCS}>API 문서 보기</Link>
           </div>
+          <p className="dc-first">처음이면 <Link className="dc-link" to={ROUTES.PUBLIC.START}>가입부터 첫 요청까지 네 단계</Link>를 따라 해 보세요.</p>
         </div>
         <div className="dc-code">
           <div className="dc-code-bar">
@@ -82,26 +96,20 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="dc-band">
-        <div className="dc-sec">
-          <h2>인증키를 받아 첫 요청까지</h2>
-          <ol className="dc-steps">
-            {STEPS.map(([title, desc], i) => (
-              <li key={title}><strong><b>{i + 1}</b>{title}</strong><span>{desc}</span></li>
-            ))}
-          </ol>
-          <p style={{ marginTop: 28 }}><Link className="dc-link" to={ROUTES.PUBLIC.START}>단계별 안내와 예제 코드 보기</Link></p>
-        </div>
-      </section>
-
       <section className="dc-sec">
-        <h2>API 목록</h2>
+        <div className="dc-index-h">
+          <h2>API 목록{total > 0 && <span>{total}개</span>}</h2>
+          <FindApi />
+        </div>
         {API_GROUPS.map((group) => (
           <section className="dc-group" key={group.name}>
             <div><h3>{group.name}</h3><p>{group.desc}</p></div>
             <div className="dc-list2">
               {group.items.map((item) => (
-                <Link key={item.slug} to={`${ROUTES.PUBLIC.DOCS}/${item.slug}`}>{item.name}<span>{item.desc}</span></Link>
+                <Link key={item.slug} to={`${ROUTES.PUBLIC.DOCS}/${item.slug}`}>
+                  <b>{item.name}{countOf(item.slug) > 0 && <small>{countOf(item.slug)}<span className="dc-hide">개</span></small>}</b>
+                  <span>{item.desc}</span>
+                </Link>
               ))}
             </div>
           </section>

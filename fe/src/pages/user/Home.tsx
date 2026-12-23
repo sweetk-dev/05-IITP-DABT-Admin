@@ -150,15 +150,16 @@ export default function Home() {
           p: 3,
           backgroundColor: 'background.paper',
           flex: 1,
+          minHeight: 200,
           boxShadow: 1
         }}
       >
         {noticesLoading ? (
           <LoadingSpinner loading={true} />
         ) : noticesError ? (
-          <EmptyState compact message="공지사항을 불러오는 중 오류가 발생했습니다." />
+          <EmptyState message="공지사항을 불러오는 중 오류가 발생했습니다." />
         ) : noticesEmpty ? (
-          <EmptyState compact message="등록된 공지사항이 없습니다." />
+          <EmptyState message="등록된 공지사항이 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {notices?.notices?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((notice: UserNoticeItem) => (
@@ -267,15 +268,16 @@ export default function Home() {
           p: SPACING.LARGE,
           backgroundColor: 'background.paper',
           flex: 1,
+          minHeight: 200,
           boxShadow: 1
         }}
       >
         {faqsLoading ? (
           <LoadingSpinner loading={true} />
         ) : faqsError ? (
-          <EmptyState compact message="FAQ를 불러오는 중 오류가 발생했습니다." />
+          <EmptyState message="FAQ를 불러오는 중 오류가 발생했습니다." />
         ) : faqsEmpty ? (
-          <EmptyState compact message="등록된 FAQ가 없습니다." />
+          <EmptyState message="등록된 FAQ가 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {faqs?.faqs?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((faq: UserFaqItem) => (
@@ -374,15 +376,16 @@ export default function Home() {
           p: SPACING.LARGE,
           backgroundColor: 'background.paper',
           flex: 1,
+          minHeight: 200,
           boxShadow: 1
         }}
       >
         {qnasLoading ? (
           <LoadingSpinner loading={true} />
         ) : qnasError ? (
-          <EmptyState compact message="Q&A를 불러오는 중 오류가 발생했습니다." />
+          <EmptyState message="Q&A를 불러오는 중 오류가 발생했습니다." />
         ) : qnasEmpty ? (
-          <EmptyState compact message="등록된 Q&A가 없습니다." />
+          <EmptyState message="등록된 Q&A가 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {qnas?.qnas?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((qna: UserQnaItem) => {
@@ -485,7 +488,7 @@ export default function Home() {
           mx: 'auto',
           
           background: palette.background.default,
-          py: { xs: 1, md: 8 },
+          py: { xs: 4, md: 8 },
           pb: { xs: 'calc(var(--footer-height, 56px) + 20px)', md: 'calc(var(--footer-height, 56px) + 40px)' },
           position: 'relative',
           isolation: 'isolate'
@@ -497,7 +500,7 @@ export default function Home() {
           sx={{ 
             width: { xs: '100%', md: '100%' }, 
             mx: 'auto',
-            mb: { xs: 2, md: 6 },
+            mb: { xs: 4, md: 6 },
             position: 'relative',
             isolation: 'isolate'
           }}
@@ -586,6 +589,7 @@ export default function Home() {
             background: alpha(palette.secondary.main, 0.06),
               borderRadius: 3,
               boxShadow: 0,
+              minHeight: { xs: 600, md: 700 },
               width: '100%',
               justifyContent: 'center',
               alignItems: 'stretch',

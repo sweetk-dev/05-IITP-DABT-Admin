@@ -28,8 +28,8 @@ export function HomeIconButton({ to = '/' }: { to?: string; theme?: 'user' | 'ad
           background: alpha(primary, 0.25),
           opacity: 0.8
         },
-        height: { xs: 44, md: 46 },
-        width: { xs: 44, md: 46 },
+        height: { xs: 40, md: 46 },
+        width: { xs: 40, md: 46 },
         minWidth: 0,
       }}
     >
@@ -92,8 +92,8 @@ export function DashboardIconButton({ to = '/dashbd' }: { to?: string; theme?: '
           background: alpha(primary, 0.25),
           opacity: 0.8
         },
-        height: { xs: 44, md: 46 },
-        width: { xs: 44, md: 46 },
+        height: { xs: 40, md: 46 },
+        width: { xs: 40, md: 46 },
         minWidth: 0,
       }}
     >

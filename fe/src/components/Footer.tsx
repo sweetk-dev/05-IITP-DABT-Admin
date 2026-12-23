@@ -50,15 +50,15 @@ export default function Footer() {
 
 						{/* Right: Policy links */}
 						<Box id="footer-right" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifySelf: { xs: 'start', md: 'end' } }}>
-							<MuiLink id="footer-link-about" component={RouterLink} to={ROUTES.PUBLIC.ABOUT} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
+							<MuiLink id="footer-link-about" component={RouterLink} to={ROUTES.PUBLIC.ABOUT} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
 								OpenAPI센터 소개
 							</MuiLink>
 							<Typography component="span" aria-hidden="true" sx={{ opacity: 0.5 }}>|</Typography>
-							<MuiLink id="footer-link-terms" component={RouterLink} to={ROUTES.PUBLIC.TERMS} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
+							<MuiLink id="footer-link-terms" component={RouterLink} to={ROUTES.PUBLIC.TERMS} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
 								이용약관
 							</MuiLink>
 							<Typography component="span" aria-hidden="true" sx={{ opacity: 0.5 }}>|</Typography>
-							<MuiLink id="footer-link-privacy" component={RouterLink} to={ROUTES.PUBLIC.PRIVACY} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
+							<MuiLink id="footer-link-privacy" component={RouterLink} to={ROUTES.PUBLIC.PRIVACY} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
 								개인정보처리방침
 							</MuiLink>
 						</Box>

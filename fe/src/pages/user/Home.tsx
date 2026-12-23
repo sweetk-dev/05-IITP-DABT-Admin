@@ -1,7 +1,7 @@
 import { Box, Typography, Stack, Divider, Chip } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 // theme colors come from MUI palette
 import ThemedButton from '../../components/common/ThemedButton';
 import ThemedCard from '../../components/common/ThemedCard';
@@ -71,14 +71,6 @@ export default function Home() {
   // Preload qna_type once for this page
   useEffect(() => { fetchCodesByGroup(COMMON_CODE_GROUPS.QNA_TYPE).catch(() => {}); }, [fetchCodesByGroup]);
   
-  const handleContentClick = (type: 'notice' | 'faq' | 'qna', id: number) => {
-    if (type === 'faq') {
-      navigate(`${ROUTES.PUBLIC.FAQ}?faqId=${id}`);
-      return;
-    }
-    navigate(`/${type}/${id}`);
-  };
-
   const handleSectionClick = (type: 'notice' | 'faq' | 'qna') => {
     // 섹션 클릭 시 해당 데이터를 새로고침
     switch (type) {
@@ -122,6 +114,7 @@ export default function Home() {
         isolation: 'isolate'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-notice-button"
@@ -147,6 +140,7 @@ export default function Home() {
       >
         공지사항
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -156,23 +150,26 @@ export default function Home() {
           p: 3,
           backgroundColor: 'background.paper',
           flex: 1,
-          minHeight: 200,
           boxShadow: 1
         }}
       >
         {noticesLoading ? (
           <LoadingSpinner loading={true} />
         ) : noticesError ? (
-          <EmptyState message="공지사항을 불러오는 중 오류가 발생했습니다." />
+          <EmptyState compact message="공지사항을 불러오는 중 오류가 발생했습니다." />
         ) : noticesEmpty ? (
-          <EmptyState message="등록된 공지사항이 없습니다." />
+          <EmptyState compact message="등록된 공지사항이 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {notices?.notices?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((notice: UserNoticeItem) => (
               <Box
                 key={notice.noticeId}
-                onClick={() => handleContentClick('notice', notice.noticeId)}
+                component={RouterLink}
+                to={`/notice/${notice.noticeId}`}
                 sx={{
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'block',
                   p: 2,
                   borderRadius: 2,
                   cursor: 'pointer',
@@ -236,6 +233,7 @@ export default function Home() {
         background: 'transparent'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-faq-button"
@@ -259,6 +257,7 @@ export default function Home() {
       >
         FAQ
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -268,23 +267,26 @@ export default function Home() {
           p: SPACING.LARGE,
           backgroundColor: 'background.paper',
           flex: 1,
-          minHeight: 200,
           boxShadow: 1
         }}
       >
         {faqsLoading ? (
           <LoadingSpinner loading={true} />
         ) : faqsError ? (
-          <EmptyState message="FAQ를 불러오는 중 오류가 발생했습니다." />
+          <EmptyState compact message="FAQ를 불러오는 중 오류가 발생했습니다." />
         ) : faqsEmpty ? (
-          <EmptyState message="등록된 FAQ가 없습니다." />
+          <EmptyState compact message="등록된 FAQ가 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {faqs?.faqs?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((faq: UserFaqItem) => (
               <Box
                 key={faq.faqId}
-                onClick={() => handleContentClick('faq', faq.faqId)}
+                component={RouterLink}
+                to={`${ROUTES.PUBLIC.FAQ}?faqId=${faq.faqId}`}
                 sx={{
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'block',
                   p: 2,
                   borderRadius: 2,
                   cursor: 'pointer',
@@ -338,6 +340,7 @@ export default function Home() {
         background: 'transparent'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-qna-button"
@@ -361,6 +364,7 @@ export default function Home() {
       >
         Q&A
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -370,16 +374,15 @@ export default function Home() {
           p: SPACING.LARGE,
           backgroundColor: 'background.paper',
           flex: 1,
-          minHeight: 200,
           boxShadow: 1
         }}
       >
         {qnasLoading ? (
           <LoadingSpinner loading={true} />
         ) : qnasError ? (
-          <EmptyState message="Q&A를 불러오는 중 오류가 발생했습니다." />
+          <EmptyState compact message="Q&A를 불러오는 중 오류가 발생했습니다." />
         ) : qnasEmpty ? (
-          <EmptyState message="등록된 Q&A가 없습니다." />
+          <EmptyState compact message="등록된 Q&A가 없습니다." />
         ) : (
           <Stack spacing={1.5}>
             {qnas?.qnas?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((qna: UserQnaItem) => {
@@ -389,14 +392,20 @@ export default function Home() {
               return (
                 <Box
                   key={qna.qnaId}
-                  onClick={() => {
-                    if (clickable) {
-                      handleContentClick('qna', qna.qnaId);
-                    } else {
-                      setToast({ open: true, message: '비공개 질문입니다. 작성자만 상세를 볼 수 있습니다.', severity: 'info' });
-                    }
-                  }}
+                  {...(clickable
+                    ? { component: RouterLink, to: `/qna/${qna.qnaId}` }
+                    : {
+                        component: 'button',
+                        type: 'button',
+                        onClick: () => setToast({ open: true, message: '비공개 질문입니다. 작성자만 상세를 볼 수 있습니다.', severity: 'info' })
+                      })}
                   sx={{
+                    display: 'block',
+                    width: '100%',
+                    font: 'inherit',
+                    textAlign: 'left',
+                    textDecoration: 'none',
+                    color: 'inherit',
                     p: 2,
                     borderRadius: 2,
                     cursor: clickable ? 'pointer' : 'default',
@@ -476,7 +485,7 @@ export default function Home() {
           mx: 'auto',
           
           background: palette.background.default,
-          py: { xs: 4, md: 8 },
+          py: { xs: 1, md: 8 },
           pb: { xs: 'calc(var(--footer-height, 56px) + 20px)', md: 'calc(var(--footer-height, 56px) + 40px)' },
           position: 'relative',
           isolation: 'isolate'
@@ -488,7 +497,7 @@ export default function Home() {
           sx={{ 
             width: { xs: '100%', md: '100%' }, 
             mx: 'auto',
-            mb: { xs: 4, md: 6 },
+            mb: { xs: 2, md: 6 },
             position: 'relative',
             isolation: 'isolate'
           }}
@@ -504,6 +513,7 @@ export default function Home() {
           }}>
             <Typography 
               variant="h4" 
+              component="h1"
               fontWeight="bold" 
               align="center" 
               gutterBottom 
@@ -541,7 +551,9 @@ export default function Home() {
         }}>
           <ThemedButton
             variant="outlined"
-            onClick={() => window.open(openApiDocUrl, '_blank')}
+            href={openApiDocUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="home-api-button"
             sx={{
               fontSize: '1rem',
@@ -574,7 +586,6 @@ export default function Home() {
             background: alpha(palette.secondary.main, 0.06),
               borderRadius: 3,
               boxShadow: 0,
-              minHeight: { xs: 600, md: 700 },
               width: '100%',
               justifyContent: 'center',
               alignItems: 'stretch',

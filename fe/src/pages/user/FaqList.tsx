@@ -112,7 +112,7 @@ export default function FaqList() {
           preContent={(
             <ThemedCard id="faq-type-card" sx={{ mb: SPACING.LARGE }}>
               <Box id="faq-type-card-body" sx={{ p: SPACING.LARGE }}>
-                <Typography id="faq-type-title" variant="h6" sx={{ color: muiTheme.palette.text.primary, mb: SPACING.MEDIUM, fontWeight: 500 }}>
+                <Typography id="faq-type-title" variant="h6" component="h2" sx={{ color: muiTheme.palette.text.primary, mb: SPACING.MEDIUM, fontWeight: 500 }}>
                   FAQ 유형 선택
                 </Typography>
                 <SelectField id="faq-type-select" value={faqType} onChange={handleFaqTypeChange} options={faqTypeOptions} label="FAQ 유형" disabled={faqTypeLoading} />
@@ -128,7 +128,7 @@ export default function FaqList() {
                 <AccordionSummary id={`faq-item-summary-${faq.faqId}`} expandIcon={<ExpandMore />} sx={{ '& .MuiAccordionSummary-content': { alignItems: 'center' } }}>
                   <Box id={`faq-item-header-${faq.faqId}`} sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                     <Chip id={`faq-item-type-${faq.faqId}`} label={faqTypeOptions.find(opt => opt.value === faq.faqType)?.label ?? faq.faqType} color="primary" size="small" sx={{ mr: 2 }} />
-                    <Typography id={`faq-item-question-${faq.faqId}`} variant="h6" sx={{ color: muiTheme.palette.text.primary, fontWeight: 500, flex: 1 }}>
+                    <Typography id={`faq-item-question-${faq.faqId}`} variant="h6" component="span" sx={{ color: muiTheme.palette.text.primary, fontWeight: 500, flex: 1 }}>
                       Q. {faq.question}
                     </Typography>
                     <Typography id={`faq-item-hit-${faq.faqId}`} variant="caption" sx={{ color: muiTheme.palette.text.secondary, ml: 2 }}>

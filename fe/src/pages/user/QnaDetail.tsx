@@ -128,7 +128,7 @@ export default function QnaDetail() {
                   )}
                   <Typography variant="body2" sx={{ color: colors.textSecondary, ml: 'auto', mb: SPACING.SMALL }}>{formatDate(item.createdAt)}</Typography>
                 </Box>
-                <Typography variant="h4" sx={{ color: colors.text, fontWeight: 600, mb: SPACING.MEDIUM }}>{item.title}</Typography>
+                <Typography variant="h4" component="h2" sx={{ color: colors.text, fontWeight: 600, mb: SPACING.MEDIUM }}>{item.title}</Typography>
                 <Typography variant="body2" sx={{ color: colors.textSecondary, mb: SPACING.SMALL }}>작성자: {maskAuthorName(item.writerName)}</Typography>
               </Box>
               ); })()}
@@ -136,13 +136,13 @@ export default function QnaDetail() {
               <Divider sx={{ mb: SPACING.LARGE }} />
 
               <Box sx={{ mb: SPACING.LARGE }}>
-                <Typography variant="h6" sx={{ color: colors.text, fontWeight: 500, mb: SPACING.MEDIUM }}>질문</Typography>
+                <Typography variant="h6" component="h3" sx={{ color: colors.text, fontWeight: 500, mb: SPACING.MEDIUM }}>질문</Typography>
                 <Typography variant="body1" sx={{ color: colors.text, lineHeight: 1.8, whiteSpace: 'pre-wrap', backgroundColor: `${colors.primary}05`, p: SPACING.LARGE, borderRadius: 2, border: `1px solid ${colors.border}` }}>{(((qna as any).qna ?? qna) as any).content}</Typography>
               </Box>
 
               {(((qna as any).qna ?? qna) as any).answeredYn === 'Y' && (((qna as any).qna ?? qna) as any).answerContent && (
                 <Box sx={{ mb: SPACING.LARGE }}>
-                  <Typography variant="h6" sx={{ color: colors.text, fontWeight: 500, mb: SPACING.MEDIUM }}>답변</Typography>
+                  <Typography variant="h6" component="h3" sx={{ color: colors.text, fontWeight: 500, mb: SPACING.MEDIUM }}>답변</Typography>
                   <Typography variant="body1" sx={{ color: colors.text, lineHeight: 1.8, whiteSpace: 'pre-wrap', backgroundColor: `${colors.secondary}10`, p: SPACING.LARGE, borderRadius: 2, border: `1px solid ${colors.border}` }}>{(((qna as any).qna ?? qna) as any).answerContent}</Typography>
                   {(((qna as any).qna ?? qna) as any).answeredAt && (
                     <Typography variant="caption" sx={{ color: colors.textSecondary, display: 'block', mt: SPACING.SMALL, textAlign: 'right' }}>답변일: {formatDate((((qna as any).qna ?? qna) as any).answeredAt)}</Typography>

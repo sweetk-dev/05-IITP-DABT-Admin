@@ -30,7 +30,7 @@ export default function ListHeader({ title, onBack, searchPlaceholder, searchVal
 
         {/* 중앙: 타이틀 */}
         <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="h6" fontWeight={800} align="center" sx={{ fontSize: { xs: 20, md: 24 }, lineHeight: 1.2 }}>
+          <Typography variant="h6" component="h1" fontWeight={800} align="center" sx={{ fontSize: { xs: 20, md: 24 }, lineHeight: 1.2 }}>
             {title}
             {showTotalInHeader && typeof totalCount === 'number' && (
               <Chip label={`총 ${totalCount.toLocaleString()}건`} size="small" color="default" sx={{ ml: 1 }} />

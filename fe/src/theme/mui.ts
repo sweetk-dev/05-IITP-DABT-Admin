@@ -120,6 +120,17 @@ const adminTheme: ThemeOptions = {
   }
 };
 
+// 이용자 화면의 누를 수 있는 요소는 가로세로 44px 이상을 보장한다.
+// 표 안에 작은 버튼이 많은 관리자 화면에는 적용하지 않는다.
+const userTouchTarget: ThemeOptions = {
+  components: {
+    MuiButton: { styleOverrides: { root: { minHeight: 44, minWidth: 44 } } },
+    MuiIconButton: { styleOverrides: { root: { minHeight: 44, minWidth: 44 } } },
+    MuiPaginationItem: { styleOverrides: { root: { minHeight: 44, minWidth: 44 } } },
+    MuiOutlinedInput: { styleOverrides: { root: { minHeight: 44 } } }
+  }
+};
+
 export function createAppTheme(type: AppThemeType, density: AppThemeDensity = 'default') {
   const densityPreset = density === 'compact70' ? densityCompact70
     : density === 'compact60' ? densityCompact60
@@ -128,7 +139,7 @@ export function createAppTheme(type: AppThemeType, density: AppThemeDensity = 'd
     ...common,
     ...(type === 'admin' ? adminTheme : userTheme),
     ...densityPreset
-  });
+  }, type === 'admin' ? {} : userTouchTarget);
 }
 
 

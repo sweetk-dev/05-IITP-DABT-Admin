@@ -85,7 +85,7 @@ export default function NoticeList() {
                   {notice.pinnedYn === 'Y' && <Chip label="고정" color="warning" size="small" sx={{ mr: SPACING.MEDIUM }} />}
                   <Typography id={`notice-item-date-${notice.noticeId}`} variant="caption" sx={{ color: colors.textSecondary, ml: 'auto' }}>{formatDate(notice.postedAt)}</Typography>
                 </Box>
-                <Typography id={`notice-item-title-${notice.noticeId}`} variant="subtitle1" sx={{ color: colors.text, fontWeight: 600 }}>{notice.title}</Typography>
+                <Typography id={`notice-item-title-${notice.noticeId}`} variant="subtitle1" component="h2" sx={{ color: colors.text, fontWeight: 600 }}>{notice.title}</Typography>
               </ListItemCard>
             ))}
           </Stack>

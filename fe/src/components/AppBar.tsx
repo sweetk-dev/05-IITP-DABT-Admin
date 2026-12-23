@@ -9,24 +9,27 @@ import { getUserName, getUserType, getAdminRoleName } from '../store/user';
 import { ROUTES, RouteUtils } from '../routes';
 import { AccountCircle, Menu as MenuIcon } from '@mui/icons-material';
 import ThemedButton from './common/ThemedButton';
+import MainNav from './MainNav';
 // AdminMenuBar removed in favor of SideNav + AdminPageHeader
 
 const SERVICE_NAME = 'DABT';
 
 interface AppBarRowProps {
   left?: React.ReactNode;
+  nav?: React.ReactNode;
   right?: React.ReactNode;
 }
 
-function AppBarRow({ left, right }: AppBarRowProps) {
+function AppBarRow({ left, nav, right }: AppBarRowProps) {
   return (
     <Box 
       id="appbar-row-container"
-      sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}
+      sx={{ display: 'flex', flexWrap: nav ? { xs: 'wrap', md: 'nowrap' } : 'nowrap', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}
     >
       <Box id="appbar-left-section" sx={{ display: 'flex', alignItems: 'center' }}>
         {left}
       </Box>
+      {nav}
       <Box id="appbar-right-section" sx={{ display: 'flex', alignItems: 'center' }}>
         {right}
       </Box>
@@ -152,6 +155,7 @@ export default function AppBar({
         <Toolbar id="appbar-auth-toolbar" sx={commonToolbarStyles}>
           <AppBarRow
             left={<Logo serviceName={SERVICE_NAME} />}
+            nav={<MainNav />}
             right={<HomeIconButton />}
           />
         </Toolbar>
@@ -197,17 +201,11 @@ export default function AppBar({
                     id="appbar-admin-menu-toggle"
                     onClick={onSideNavToggle}
                     sx={{ mr: 2, color: colors.text }}
-                    aria-label="toggle side navigation"
+                    aria-label="관리자 메뉴 접기/펼치기"
                   >
                     <MenuIcon />
                   </IconButton>
-                  <Box 
-                    id="appbar-admin-logo-container"
-                    onClick={() => navigate(ROUTES.ADMIN.DASHBOARD)} 
-                    sx={{ cursor: 'pointer' }}
-                  >
-                    <Logo serviceName={SERVICE_NAME + ' - Admin'} />
-                  </Box>
+                  <Logo serviceName={SERVICE_NAME + ' - Admin'} to={ROUTES.ADMIN.DASHBOARD} />
                 </Box>
               }
               right={
@@ -263,6 +261,7 @@ export default function AppBar({
         <Toolbar id="appbar-public-toolbar" sx={commonToolbarStyles}>
           <AppBarRow
             left={<Logo serviceName={SERVICE_NAME} />}
+            nav={<MainNav />}
             right={
               <>
                 <ThemedButton
@@ -315,16 +314,20 @@ export default function AppBar({
         <Toolbar id="appbar-user-toolbar" sx={commonToolbarStyles}>
           <AppBarRow
             left={<Logo serviceName={SERVICE_NAME} />}
+            nav={<MainNav />}
             right={
               <>
-                <HomeIconButton to="/" />
+                {/* 좁은 화면에서는 로고가 홈 링크를 대신한다 */}
+                <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                  <HomeIconButton to="/" />
+                </Box>
                 <DashboardIconButton to={ROUTES.USER.DASHBOARD} />
                 <ThemedButton 
                   id="appbar-user-profile-btn"
                   variant="text"
                   startIcon={<AccountCircle />} 
                   sx={{ 
-                    ml: 2
+                    ml: { xs: 0, md: 2 }
                   }} 
                   onClick={handleProfileClick}
                 >
@@ -338,7 +341,7 @@ export default function AppBar({
                   id="appbar-user-logout-btn"
                   variant="text"
                   sx={{ 
-                    ml: 2
+                    ml: { xs: 0, md: 2 }
                   }} 
                   onClick={handleUserLogout}
                 >

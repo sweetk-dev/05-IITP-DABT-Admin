@@ -33,7 +33,7 @@ export default function Footer() {
 					>
 						{/* Left: Brand title */}
 						<Box id="footer-left" sx={{ minWidth: 200, justifySelf: 'start' }}>
-							<Typography id="footer-brand-title" variant="h5" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.2, mt: 0.2 }}>
+							<Typography id="footer-brand-title" variant="h5" component="p" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.2, mt: 0.2 }}>
 								데이터로보는자립
 							</Typography>
 						</Box>
@@ -50,15 +50,15 @@ export default function Footer() {
 
 						{/* Right: Policy links */}
 						<Box id="footer-right" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifySelf: { xs: 'start', md: 'end' } }}>
-							<MuiLink id="footer-link-about" component={RouterLink} to={ROUTES.PUBLIC.ABOUT} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
+							<MuiLink id="footer-link-about" component={RouterLink} to={ROUTES.PUBLIC.ABOUT} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
 								OpenAPI센터 소개
 							</MuiLink>
 							<Typography component="span" aria-hidden="true" sx={{ opacity: 0.5 }}>|</Typography>
-							<MuiLink id="footer-link-terms" component={RouterLink} to={ROUTES.PUBLIC.TERMS} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
+							<MuiLink id="footer-link-terms" component={RouterLink} to={ROUTES.PUBLIC.TERMS} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
 								이용약관
 							</MuiLink>
 							<Typography component="span" aria-hidden="true" sx={{ opacity: 0.5 }}>|</Typography>
-							<MuiLink id="footer-link-privacy" component={RouterLink} to={ROUTES.PUBLIC.PRIVACY} underline="hover" color="inherit" sx={{ opacity: 0.9 }}>
+							<MuiLink id="footer-link-privacy" component={RouterLink} to={ROUTES.PUBLIC.PRIVACY} underline="hover" color="inherit" sx={{ opacity: 0.9, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
 								개인정보처리방침
 							</MuiLink>
 						</Box>
@@ -69,7 +69,7 @@ export default function Footer() {
 						id="footer-brand-image-wrap"
 						sx={{
 							position: 'absolute',
-							right: { xs: -8, md: 'max(-16px, calc((100vw - var(--content-max-width, 1600px)) / 40 - 24px))' },
+							right: 0,
 							bottom: 0,
 							transform: 'translateY(-30%)',
 							pointerEvents: 'none',
@@ -81,7 +81,7 @@ export default function Footer() {
 							component="img"
 							id="footer-brand-image"
 							src={`${import.meta.env.BASE_URL}iitp_cms_logo_img_2.png`}
-							alt="IITP Logo"
+							alt=""
 							sx={{ height: { xs: 80, md: 160 }, width: 'auto', opacity: 0.95, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.25))' }}
 						/>
 					</Box>

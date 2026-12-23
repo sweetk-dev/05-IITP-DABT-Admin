@@ -112,7 +112,7 @@ export default function LoginForm({
         backgroundOpacity={0.7}
         color="primary"
       />
-      <Typography variant="h5" sx={LOGIN_FORM_STYLES.title}>
+      <Typography variant="h5" component="h1" sx={LOGIN_FORM_STYLES.title}>
         {isAdmin ? '관리자 로그인' : '로그인'}
       </Typography>
       

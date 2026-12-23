@@ -36,7 +36,7 @@ export default function OpenApiAbout() {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <ApiIcon color="primary" sx={{ fontSize: 32 }} />
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>
+          <Typography variant="h5" component="h2" sx={{ fontWeight: 800 }}>
             데이터로보는자립 OpenAPI 센터
           </Typography>
         </Box>
@@ -75,7 +75,7 @@ export default function OpenApiAbout() {
       <ThemedCard sx={{ p: { xs: 2, md: 3 }, mb: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <KeyIcon color="primary" />
-          <Typography variant="h6" sx={{ fontWeight: 800 }}>인증키 발급 절차</Typography>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>인증키 발급 절차</Typography>
         </Box>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
@@ -131,13 +131,13 @@ export default function OpenApiAbout() {
       <ThemedCard sx={{ p: { xs: 2, md: 3 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <BuildIcon color="primary" />
-          <Typography variant="h6" sx={{ fontWeight: 800 }}>사용 방법</Typography>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>사용 방법</Typography>
         </Box>
         {/* Open API 서버 URL + 복사 */}
         <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: alpha(muiTheme.palette.background.paper, 0.6), border: `1px solid ${muiTheme.palette.divider}` }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Open API 서버 URL</Typography>
+              <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 700, mb: 0.5 }}>Open API 서버 URL</Typography>
               <Typography sx={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace', wordBreak: 'break-all' }}>
                 {openApiServerUrl}
               </Typography>
@@ -157,7 +157,7 @@ export default function OpenApiAbout() {
         </Typography>
         <Divider sx={{ my: 2 }} />
 
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>cURL 예시</Typography>
+        <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 700, mb: 1 }}>cURL 예시</Typography>
         <Box component="pre" sx={{
           p: 2,
           borderRadius: 2,
@@ -172,7 +172,7 @@ export default function OpenApiAbout() {
   "https://your-api-host/v1/example?param=value"`}
         </Box>
 
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>JavaScript fetch 예시</Typography>
+        <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 700, mb: 1 }}>JavaScript fetch 예시</Typography>
         <Box component="pre" sx={{
           p: 2,
           borderRadius: 2,

@@ -74,7 +74,8 @@ export default function SideNav({ open, adminRole }: SideNavProps) {
   return (
     <Box
       id="admin-sidenav"
-      component="aside"
+      component="nav"
+      aria-label="관리자 메뉴"
       sx={{
         position: 'sticky',
         top: 'var(--header-height-px, 64px)',

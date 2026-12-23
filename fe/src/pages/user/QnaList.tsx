@@ -136,7 +136,7 @@ export default function QnaList() {
           preContent={(
             <ThemedCard id="qna-type-card" sx={{ mb: SPACING.LARGE }}>
               <Box id="qna-type-card-body" sx={{ p: SPACING.LARGE }}>
-                <Typography id="qna-type-title" variant="h6" sx={{ color: colors.text, mb: SPACING.MEDIUM, fontWeight: 500 }}>Q&A 유형 선택</Typography>
+                <Typography id="qna-type-title" variant="h6" component="h2" sx={{ color: colors.text, mb: SPACING.MEDIUM, fontWeight: 500 }}>Q&A 유형 선택</Typography>
                 <Box id="qna-type-select">
                   <SelectField value={qnaType} onChange={handleQnaTypeChange} options={qnaTypeOptions} label="Q&A 유형" disabled={qnaTypeLoading} />
                 </Box>
@@ -165,7 +165,7 @@ export default function QnaList() {
                       )}
                     </Typography>
                   </Box>
-                  <Typography id={`qna-item-title-${qna.qnaId}`} variant="subtitle1" sx={{ color: colors.text, fontWeight: 600, mb: 0.5 }}>{qna.title}</Typography>
+                  <Typography id={`qna-item-title-${qna.qnaId}`} variant="subtitle1" component="h2" sx={{ color: colors.text, fontWeight: 600, mb: 0.5 }}>{qna.title}</Typography>
                   <Typography id={`qna-item-content-${qna.qnaId}`} variant="body2" sx={{ color: colors.textSecondary, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}>{qna.content}</Typography>
                   <Typography id={`qna-item-writer-${qna.qnaId}`} variant="caption" sx={{ color: colors.textSecondary, opacity: 0.7, mt: 0.5, display: 'block' }}>작성자: {maskAuthorName(qna.writerName)}</Typography>
                 </ListItemCard>

@@ -12,6 +12,8 @@ import { validateAndCleanTokens, isUserAuthenticated, isAdminAuthenticated } fro
 import { getAdminRole } from '../store/user';
 import { ROUTES } from '../routes';
 import Footer from './Footer';
+import SkipLink from './SkipLink';
+import { getDocumentTitle } from '../utils/documentTitle';
 
 const PUBLIC_PAGES = [
 	ROUTES.PUBLIC.HOME, 
@@ -40,6 +42,10 @@ export default function Layout() {
 		// 무한 루프 방지를 위해 한 번만 실행
 		validateAndCleanTokens();
 	}, []); // 의존성 배열을 빈 배열로 변경하여 한 번만 실행
+
+	useEffect(() => {
+		document.title = getDocumentTitle(location.pathname);
+	}, [location.pathname]);
 
 	let appBarType: 'user' | 'public' | 'auth' | 'admin-login' | 'admin';
 
@@ -77,6 +83,7 @@ export default function Layout() {
 		<ThemeProvider theme={appTheme}>
 			<CssBaseline />
 			<Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+				<SkipLink targetId="main-content" />
 				<AppBar type={appBarType} onSideNavToggle={handleSideNavToggle} />
 				<ToastProvider>
 					{appBarType === 'admin' ? (
@@ -86,8 +93,10 @@ export default function Layout() {
 								<Box
 									component="main"
 									id="main-content"
+									tabIndex={-1}
 									sx={{
 										flex: 1,
+										outline: 'none',
 										'--content-max-height': 'calc(100dvh - var(--header-height-px, 0px) - min(var(--footer-height-px, 0px), var(--footer-height-cap, 120px)))',
 										minHeight: 'calc(100dvh - var(--header-height-px, 64px) - var(--footer-height-px, 0px) + var(--main-height-offset, 0px))'
 									}}
@@ -102,8 +111,10 @@ export default function Layout() {
 						<Box
 							component="main"
 							id="main-content"
+							tabIndex={-1}
 							sx={{
 								flex: 1,
+								outline: 'none',
 								// Use a capped footer height to avoid over-shrinking content on tall screens before measurement settles
 								'--content-max-height': 'calc(100dvh - var(--header-height-px, 0px) - var(--admin-menu-height-px, 0px) - min(var(--footer-height-px, 0px), var(--footer-height-cap, 120px)))',
 								minHeight: 'calc(100dvh - var(--header-height-px, 64px) - var(--admin-menu-height-px, 0px) - var(--footer-height-px, 0px) + var(--main-height-offset, 0px))'

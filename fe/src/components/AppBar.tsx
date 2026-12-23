@@ -197,17 +197,11 @@ export default function AppBar({
                     id="appbar-admin-menu-toggle"
                     onClick={onSideNavToggle}
                     sx={{ mr: 2, color: colors.text }}
-                    aria-label="toggle side navigation"
+                    aria-label="관리자 메뉴 접기/펼치기"
                   >
                     <MenuIcon />
                   </IconButton>
-                  <Box 
-                    id="appbar-admin-logo-container"
-                    onClick={() => navigate(ROUTES.ADMIN.DASHBOARD)} 
-                    sx={{ cursor: 'pointer' }}
-                  >
-                    <Logo serviceName={SERVICE_NAME + ' - Admin'} />
-                  </Box>
+                  <Logo serviceName={SERVICE_NAME + ' - Admin'} to={ROUTES.ADMIN.DASHBOARD} />
                 </Box>
               }
               right={
@@ -317,14 +311,17 @@ export default function AppBar({
             left={<Logo serviceName={SERVICE_NAME} />}
             right={
               <>
-                <HomeIconButton to="/" />
+                {/* 좁은 화면에서는 가로로 넘치지 않도록 로고가 홈 링크를 대신한다 */}
+                <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                  <HomeIconButton to="/" />
+                </Box>
                 <DashboardIconButton to={ROUTES.USER.DASHBOARD} />
                 <ThemedButton 
                   id="appbar-user-profile-btn"
                   variant="text"
                   startIcon={<AccountCircle />} 
                   sx={{ 
-                    ml: 2
+                    ml: { xs: 0, md: 2 }
                   }} 
                   onClick={handleProfileClick}
                 >
@@ -338,7 +335,7 @@ export default function AppBar({
                   id="appbar-user-logout-btn"
                   variant="text"
                   sx={{ 
-                    ml: 2
+                    ml: { xs: 0, md: 2 }
                   }} 
                   onClick={handleUserLogout}
                 >

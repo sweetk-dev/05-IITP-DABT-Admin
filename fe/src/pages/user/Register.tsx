@@ -179,7 +179,7 @@ export default function Register() {
           backgroundOpacity={0.7}
           color="primary"
         />
-        <Typography variant="h5" mb={PAGE_SPACING.REGISTER.TITLE_BOTTOM} align="center" sx={{ color: colors.text, fontWeight: 600 }}>
+        <Typography variant="h5" component="h1" mb={PAGE_SPACING.REGISTER.TITLE_BOTTOM} align="center" sx={{ color: colors.text, fontWeight: 600 }}>
           회원가입
         </Typography>
         <TextField

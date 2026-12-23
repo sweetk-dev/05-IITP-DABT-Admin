@@ -1,7 +1,7 @@
 import { Box, Typography, Stack, Divider, Chip } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 // theme colors come from MUI palette
 import ThemedButton from '../../components/common/ThemedButton';
 import ThemedCard from '../../components/common/ThemedCard';
@@ -71,14 +71,6 @@ export default function Home() {
   // Preload qna_type once for this page
   useEffect(() => { fetchCodesByGroup(COMMON_CODE_GROUPS.QNA_TYPE).catch(() => {}); }, [fetchCodesByGroup]);
   
-  const handleContentClick = (type: 'notice' | 'faq' | 'qna', id: number) => {
-    if (type === 'faq') {
-      navigate(`${ROUTES.PUBLIC.FAQ}?faqId=${id}`);
-      return;
-    }
-    navigate(`/${type}/${id}`);
-  };
-
   const handleSectionClick = (type: 'notice' | 'faq' | 'qna') => {
     // 섹션 클릭 시 해당 데이터를 새로고침
     switch (type) {
@@ -122,6 +114,7 @@ export default function Home() {
         isolation: 'isolate'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-notice-button"
@@ -147,6 +140,7 @@ export default function Home() {
       >
         공지사항
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -171,8 +165,12 @@ export default function Home() {
             {notices?.notices?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((notice: UserNoticeItem) => (
               <Box
                 key={notice.noticeId}
-                onClick={() => handleContentClick('notice', notice.noticeId)}
+                component={RouterLink}
+                to={`/notice/${notice.noticeId}`}
                 sx={{
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'block',
                   p: 2,
                   borderRadius: 2,
                   cursor: 'pointer',
@@ -236,6 +234,7 @@ export default function Home() {
         background: 'transparent'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-faq-button"
@@ -259,6 +258,7 @@ export default function Home() {
       >
         FAQ
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -283,8 +283,12 @@ export default function Home() {
             {faqs?.faqs?.slice(0, PAGINATION.HOME_PAGE_SIZE).map((faq: UserFaqItem) => (
               <Box
                 key={faq.faqId}
-                onClick={() => handleContentClick('faq', faq.faqId)}
+                component={RouterLink}
+                to={`${ROUTES.PUBLIC.FAQ}?faqId=${faq.faqId}`}
                 sx={{
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'block',
                   p: 2,
                   borderRadius: 2,
                   cursor: 'pointer',
@@ -338,6 +342,7 @@ export default function Home() {
         background: 'transparent'
       }}
     >
+      <Box component="h2" sx={{ m: 0 }}>
           <ThemedButton
         variant="primary"
         className="home-qna-button"
@@ -361,6 +366,7 @@ export default function Home() {
       >
         Q&A
       </ThemedButton>
+      </Box>
       
       {/* 컨텐츠 영역 테두리 */}
           <Box 
@@ -389,14 +395,20 @@ export default function Home() {
               return (
                 <Box
                   key={qna.qnaId}
-                  onClick={() => {
-                    if (clickable) {
-                      handleContentClick('qna', qna.qnaId);
-                    } else {
-                      setToast({ open: true, message: '비공개 질문입니다. 작성자만 상세를 볼 수 있습니다.', severity: 'info' });
-                    }
-                  }}
+                  {...(clickable
+                    ? { component: RouterLink, to: `/qna/${qna.qnaId}` }
+                    : {
+                        component: 'button',
+                        type: 'button',
+                        onClick: () => setToast({ open: true, message: '비공개 질문입니다. 작성자만 상세를 볼 수 있습니다.', severity: 'info' })
+                      })}
                   sx={{
+                    display: 'block',
+                    width: '100%',
+                    font: 'inherit',
+                    textAlign: 'left',
+                    textDecoration: 'none',
+                    color: 'inherit',
                     p: 2,
                     borderRadius: 2,
                     cursor: clickable ? 'pointer' : 'default',
@@ -504,6 +516,7 @@ export default function Home() {
           }}>
             <Typography 
               variant="h4" 
+              component="h1"
               fontWeight="bold" 
               align="center" 
               gutterBottom 
@@ -541,7 +554,9 @@ export default function Home() {
         }}>
           <ThemedButton
             variant="outlined"
-            onClick={() => window.open(openApiDocUrl, '_blank')}
+            href={openApiDocUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="home-api-button"
             sx={{
               fontSize: '1rem',

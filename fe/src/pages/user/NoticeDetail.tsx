@@ -142,7 +142,7 @@ export default function NoticeDetail() {
                     {formatDate((notice as any).postedAt)}
                   </Typography>
                 </Box>
-                <Typography id="notice-detail-title" variant="h4" sx={{ color: colors.text, fontWeight: 600, mb: SPACING.MEDIUM }}>
+                <Typography id="notice-detail-title" variant="h4" component="h2" sx={{ color: colors.text, fontWeight: 600, mb: SPACING.MEDIUM }}>
                   {(notice as any).title}
                 </Typography>
               </Box>

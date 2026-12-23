@@ -7,7 +7,6 @@ import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import UserProfile from './pages/user/UserProfile';
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
-import Dashboard from './pages/user/Dashboard';
 import { QnaCreate } from './pages/user/QnaCreate';
 import { QnaHistory } from './pages/user/QnaHistory';
 import { OpenApiManagement } from './pages/user/OpenApiManagement';
@@ -18,10 +17,13 @@ import QnaList from './pages/user/QnaList';
 import QnaDetail from './pages/user/QnaDetail';
 import ThemePreview from './pages/ThemePreview';
 import Layout from './components/Layout';
+import UserLayout from './components/user/UserLayout';
 import { PrivateRoute, AdminProtectedRoute } from './components/ProtectedRoute';
 
 import { ROUTES } from './routes';
 import OpenApiAbout from './pages/public/OpenApiAbout';
+import GetStarted from './pages/public/GetStarted';
+import ApiDocs from './pages/public/ApiDocs';
 import Terms from './pages/public/Terms';
 import Privacy from './pages/public/Privacy';
 
@@ -80,10 +82,13 @@ function App() {
       `}</style>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
-          <Route path="/" element={<Layout />}>
+          <Route element={<UserLayout />}>
             {/* 공개 페이지 (로그인 불필요) */}
-            <Route index element={<Home />} />
-            <Route path={ROUTES.PUBLIC.THEME_PREVIEW} element={<ThemePreview />} />
+            <Route path={ROUTES.PUBLIC.HOME} element={<Home />} />
+            <Route path={ROUTES.PUBLIC.START} element={<GetStarted />} />
+            <Route path={ROUTES.PUBLIC.DOCS} element={<ApiDocs />} />
+            <Route path={ROUTES.PUBLIC.DOCS_CATEGORY} element={<ApiDocs />} />
+            <Route path={ROUTES.PUBLIC.DOCS_OPERATION} element={<ApiDocs />} />
             <Route path={ROUTES.PUBLIC.NOTICE} element={<NoticeList />} />
             <Route path={ROUTES.PUBLIC.NOTICE_DETAIL} element={<NoticeDetail />} />
             <Route path={ROUTES.PUBLIC.FAQ} element={<FaqList />} />
@@ -96,12 +101,15 @@ function App() {
             <Route path={ROUTES.PUBLIC.PRIVACY} element={<Privacy />} />
 
             {/* 일반 사용자 페이지 (로그인 필요) */}
-            <Route path={ROUTES.USER.DASHBOARD} element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+            <Route path={ROUTES.USER.DASHBOARD} element={<Navigate to={ROUTES.USER.OPEN_API_MANAGEMENT} replace />} />
             <Route path={ROUTES.USER.QNA_CREATE} element={<PrivateRoute><QnaCreate /></PrivateRoute>} />
             <Route path={ROUTES.USER.QNA_HISTORY} element={<PrivateRoute><QnaHistory /></PrivateRoute>} />
             <Route path={ROUTES.USER.OPEN_API_MANAGEMENT} element={<PrivateRoute><OpenApiManagement /></PrivateRoute>} />
             <Route path={ROUTES.USER.PROFILE} element={<PrivateRoute><UserProfile /></PrivateRoute>} />
+          </Route>
 
+          <Route element={<Layout />}>
+            <Route path={ROUTES.PUBLIC.THEME_PREVIEW} element={<ThemePreview />} />
             {/* 관리자 로그인 */}
             <Route path={ROUTES.ADMIN.LOGIN} element={<AdminLogin />} />
             

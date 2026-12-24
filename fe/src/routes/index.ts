@@ -8,6 +8,10 @@ export const ROUTES = {
   PUBLIC: {
     HOME: '/',
     THEME_PREVIEW: '/theme-preview',
+    START: '/start',
+    DOCS: '/docs',
+    DOCS_CATEGORY: '/docs/:category',
+    DOCS_OPERATION: '/docs/:category/:operation',
     NOTICE: '/notice',
     NOTICE_DETAIL: '/notice/:noticeId',
     FAQ: '/faq',

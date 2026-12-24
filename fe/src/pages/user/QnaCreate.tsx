@@ -64,7 +64,7 @@ export function QnaCreate() {
           ) : (
             <p className="dc-sub">{typesLoading ? '유형을 불러오는 중입니다.' : typesError || '고를 수 있는 유형이 없습니다.'}</p>
           )}
-          {errors.type && <p id="qna-type-error" className="dc-err" role="alert" style={{ marginTop: 8, fontSize: 14 }}>{errors.type}</p>}
+          {errors.type && <p id="qna-type-error" className="dc-err" role="alert" style={{ marginTop: 8, fontSize: 15 }}>{errors.type}</p>}
         </fieldset>
         <Field label="제목" value={title} maxLength={200} count={countText(title, TITLE_MAX)} error={errors.title} onChange={(e: { target: { value: string } }) => setTitle(e.target.value)} />
         <Field multiline label="내용" rows={10} value={content} count={countText(content, CONTENT_MAX)} error={errors.content} onChange={(e: { target: { value: string } }) => setContent(e.target.value)} />

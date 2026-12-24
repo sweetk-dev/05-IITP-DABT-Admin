@@ -202,7 +202,7 @@ function OperationPage({ section, op }: { section: ApiSection; op: ApiOperation 
           <>
             <h2 id="params">요청 변수</h2>
             <table className="dc-table stack">
-              <thead><tr><th scope="col" style={{ width: '22%' }}>이름</th><th scope="col" style={{ width: '12%' }}>구분</th><th scope="col">설명</th><th scope="col" style={{ width: '18%' }}>예시</th></tr></thead>
+              <thead><tr><th scope="col" style={{ width: '27%' }}>이름</th><th scope="col" style={{ width: '12%' }}>구분</th><th scope="col">설명</th><th scope="col" style={{ width: '18%' }}>예시</th></tr></thead>
               <tbody>
                 {op.params.map((param) => (
                   <tr key={param.name}>
@@ -220,7 +220,7 @@ function OperationPage({ section, op }: { section: ApiSection; op: ApiOperation 
           <>
             <h2 id="fields">응답 항목</h2>
             <table className="dc-table stack">
-              <thead><tr><th scope="col" style={{ width: '38%' }}>이름</th><th scope="col">설명</th></tr></thead>
+              <thead><tr><th scope="col" style={{ width: '46%' }}>이름</th><th scope="col">설명</th></tr></thead>
               <tbody>{op.fields.map((field) => <tr key={field.name}><th scope="row" className="m">{field.name}</th><td className="wide">{field.desc}</td></tr>)}</tbody>
             </table>
           </>

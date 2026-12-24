@@ -69,7 +69,7 @@ export default function FaqList() {
             <h2 style={{ font: 'inherit', letterSpacing: 0 }}>
               <button type="button" aria-expanded={open} onClick={() => toggle(item.faqId)}>
                 <span>{typeName(item.faqType)}</span>
-                <span style={{ fontSize: 17, fontWeight: 600 }}>{item.question}</span>
+                <span style={{ fontSize: 18, fontWeight: 600 }}>{item.question}</span>
                 <Icon name="down" />
               </button>
             </h2>

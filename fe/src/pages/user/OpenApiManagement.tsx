@@ -176,7 +176,7 @@ function ApplyForm({ onDone }: { onDone: (message: string) => void }) {
             <Field label="종료일" type="date" min={from} value={to} error={errors.period} onChange={(e: { target: { value: string } }) => setTo(e.target.value)} />
           </div>
         )}
-        {end && end > start && <p className="dc-sub" aria-live="polite" style={{ marginTop: 12, fontSize: 15 }}>{period === 'custom' ? `${korean(start)}부터 ` : '오늘부터 '}{korean(end)}까지 씁니다.</p>}
+        {end && end > start && <p className="dc-sub" aria-live="polite" style={{ marginTop: 12, fontSize: 16 }}>{period === 'custom' ? `${korean(start)}부터 ` : '오늘부터 '}{korean(end)}까지 씁니다.</p>}
       </fieldset>
       {errors.form && <p className="dc-alert" role="alert">{errors.form}</p>}
       <div className="dc-submit"><button type="submit" className="dc-btn pri" disabled={busy}>{busy ? '신청하는 중' : '신청하기'}</button></div>

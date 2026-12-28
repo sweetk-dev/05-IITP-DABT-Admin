@@ -40,6 +40,7 @@ body.dc-body {
 .dc h1, .dc h2, .dc h3, .dc p, .dc ul, .dc ol, .dc dl, .dc dd, .dc figure { margin: 0; padding: 0; }
 .dc ul, .dc ol { list-style: none; }
 .dc button, .dc input, .dc textarea { font: inherit; color: inherit; }
+.dc code { font-family: var(--mono); }
 .dc button { cursor: pointer; }
 .dc button:disabled { cursor: default; opacity: .55; }
 .dc svg { flex: none; }
@@ -111,7 +112,7 @@ body.dc-body {
 .dc-tag.red { background: #36181b; color: #ffb0b0; border-color: #a4494f; }
 .dc-tag.yellow { background: #33280f; color: #f4cf83; border-color: #75591f; }
 .dc-tag.gray { background: #1c2027; color: #ccd2db; border-color: #474e5a; }
-.dc-state { padding: 48px 0; text-align: center; color: var(--sub); }
+.dc .dc-state { padding: 28px 0; color: var(--sub); }
 .dc-state .dc-btn { margin-top: 16px; }
 .dc-err { color: var(--err); }
 .dc-okmsg { color: #8fe0b8; }

@@ -1,416 +1,234 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  CardContent,
-  List,
-  ListItem,
-  ListItemText,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  IconButton,
-  Tooltip
-} from '@mui/material';
-import { 
-  Add as AddIcon,
-  Delete as DeleteIcon,
-  Schedule as ScheduleIcon,
-  ContentCopy as CopyIcon
-} from '@mui/icons-material';
-import { 
-  getUserOpenApiList, 
-  createUserOpenApi, 
-  deleteUserOpenApi, 
-  extendUserOpenApi 
-} from '../../api';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import ErrorAlert from '../../components/ErrorAlert';
-import { ROUTES } from '../../routes';
-import { SPACING } from '../../constants/spacing';
-import PageHeader from '../../components/common/PageHeader';
-import ThemedCard from '../../components/common/ThemedCard';
-import ThemedButton from '../../components/common/ThemedButton';
-import EmptyState from '../../components/common/EmptyState';
-import StatusChip from '../../components/common/StatusChip';
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { isValidApiKeyDesc, isValidApiKeyName, type UserOpenApiKeyItem } from '@iitp-dabt/common';
+import { createUserOpenApi, deleteUserOpenApi, extendUserOpenApi, getUserOpenApiList } from '../../api';
+import { CopyButton, Field, LoadState, RequestExample, Segment, Tag, type Tone } from '../../components/user/ui';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { getOpenApiKeyStatus } from '../../utils/openApiStatus';
-import CommonDialog from '../../components/CommonDialog';
-import { useToast } from '../../components/ToastProvider';
-import { useTheme, alpha } from '@mui/material/styles';
-import { useDataFetching } from '../../hooks/useDataFetching';
-import ExtendKeyDialog from '../../components/common/ExtendKeyDialog';
-import type { 
-  UserOpenApiCreateReq, 
-  UserOpenApiExtendReq, 
-  UserOpenApiListRes
-} from '@iitp-dabt/common';
+import { handleApiResponse } from '../../utils/apiResponseHandler';
+import { OPEN_API_SERVER_URL } from '../../config';
+import { ROUTES } from '../../routes';
 
+type Period = '90' | '365' | 'custom';
+type Panel = { keyId: number; kind: 'extend' | 'delete' } | null;
 
-interface OpenApiManagementProps {
-  id?: string;
+const NAME_MAX = 40;
+const DESC_MAX = 200;
+const ALLOWED = '한글, 영문, 숫자, 띄어쓰기와 - _ . 만 쓸 수 있습니다.';
+
+const two = (n: number) => String(n).padStart(2, '0');
+const toYmd = (date: Date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+const addDays = (ymd: string, days: number) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return toYmd(new Date(y, m - 1, d + days));
+};
+const today = () => toYmd(new Date());
+const korean = (ymd: string) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일`;
+};
+const daysLeft = (ymd: string) => {
+  const day = (value: string) => {
+    const [y, m, d] = value.split('-').map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  };
+  return day(ymd) - day(today());
+};
+
+function getState(key: UserOpenApiKeyItem): { label: string; tone: Tone; kind: 'pending' | 'active' | 'expired' } {
+  const kind = getOpenApiKeyStatus(key);
+  if (kind === 'active') return { label: '사용 중', tone: 'green', kind };
+  if (kind === 'expired') return { label: '만료', tone: 'gray', kind };
+  return key.keyRejectReason ? { label: '반려', tone: 'red', kind } : { label: '승인 대기', tone: 'yellow', kind };
 }
 
-export const OpenApiManagement: React.FC<OpenApiManagementProps> = ({ id = 'openapi-management' }) => {
-  const navigate = useNavigate();
-  
-  // 다이얼로그 상태
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [extendDialogOpen, setExtendDialogOpen] = useState(false);
-  const [selectedKeyId, setSelectedKeyId] = useState<number | null>(null);
-  const { showToast } = useToast();
-  
-  // 폼 데이터
-  const [createForm, setCreateForm] = useState({
-    keyName: '',
-    keyDesc: '',
-    startDt: '',
-    endDt: ''
-  });
-  // no local extend form; handled by common dialog
-  
-  // 테마 설정 (사용자 페이지는 'user' 테마)
-  const muiTheme = useTheme();
-  const colors = { text: muiTheme.palette.text.primary, error: muiTheme.palette.error.main } as const;
+const maskKey = (value: string) => (value.length > 8 ? `${value.slice(0, 4)}••••••••${value.slice(-4)}` : '••••••••');
 
-  // 데이터 페칭 훅 사용
-  const {
-    data: openApiList,
-    isLoading: loading,
-    isEmpty,
-    isError,
-    refetch
-  } = useDataFetching<UserOpenApiListRes>({
-    fetchFunction: () => getUserOpenApiList({}),
-    autoFetch: true
-  });
+function KeyRow({ item, panel, setPanel, onChanged }: { item: UserOpenApiKeyItem; panel: Panel; setPanel: (panel: Panel) => void; onChanged: (message: string) => void }) {
+  const [days, setDays] = useState<'90' | '365'>('90');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const state = getState(item);
+  const start = item.startDt?.slice(0, 10) ?? '';
+  const end = item.endDt?.slice(0, 10) ?? '';
+  const left = end ? daysLeft(end) : null;
+  const open = panel?.keyId === item.keyId ? panel.kind : '';
+  const removeLabel = state.label === '승인 대기' ? '신청 취소' : '삭제';
+  // 남은 기간이 있으면 종료일부터, 이미 지났으면 오늘부터 늘린다.
+  const newEnd = addDays(end && end > today() ? end : today(), Number(days));
 
-  // 페이지네이션은 추후 API 연동 시 적용 예정
-
-  const handleCreateKey = async () => {
-    if (!createForm.keyName || !createForm.keyDesc) {
-      // 에러 처리는 ErrorAlert 컴포넌트에서 처리됨
-      return;
-    }
-
-    const requestData: UserOpenApiCreateReq = {
-      keyName: createForm.keyName,
-      keyDesc: createForm.keyDesc,
-      startDt: createForm.startDt || undefined,
-      endDt: createForm.endDt || undefined
-    };
-
-    const response = await createUserOpenApi(requestData);
+  const toggle = (kind: 'extend' | 'delete') => {
+    setError('');
+    setPanel(open === kind ? null : { keyId: item.keyId, kind });
+  };
+  const run = async (request: () => ReturnType<typeof deleteUserOpenApi> | ReturnType<typeof extendUserOpenApi>, message: string) => {
+    setBusy(true);
+    setError('');
+    const response = await request();
+    setBusy(false);
     if (response.success) {
-      setCreateDialogOpen(false);
-      setCreateForm({ keyName: '', keyDesc: '', startDt: '', endDt: '' });
-      showToast('인증키 신청이 완료되었습니다.', 'success');
-      refetch();
+      setPanel(null);
+      onChanged(message);
+    } else {
+      handleApiResponse<unknown>(response, undefined, setError);
     }
   };
-
-  const handleDeleteKey = async () => {
-    if (!selectedKeyId) return;
-
-    try {
-      const response = await deleteUserOpenApi(selectedKeyId);
-      if (response.success) {
-        // 즉시 다이얼로그 상태를 업데이트
-        setDeleteDialogOpen(false);
-        setSelectedKeyId(null);
-        showToast('인증키가 삭제되었습니다.', 'success');
-        refetch();
-      } else {
-        // 에러 발생 시 사용자에게 알림
-        showToast(response.errorMessage || '인증키 삭제에 실패했습니다.', 'error');
-      }
-    } catch (error) {
-      // 예외 발생 시 사용자에게 알림
-      showToast('인증키 삭제 중 오류가 발생했습니다.', 'error');
-      console.error('Delete API key error:', error);
-    }
-  };
-
-  const handleExtendKey = async (range: UserOpenApiExtendReq) => {
-    if (!selectedKeyId) return;
-    const response = await extendUserOpenApi({ keyId: String(selectedKeyId) } as any, range);
-    if (response.success) {
-      setExtendDialogOpen(false);
-      setSelectedKeyId(null);
-      showToast('인증키 기간이 연장되었습니다.', 'success');
-      refetch();
-    }
-  };
-
-  const handleBack = () => {
-    navigate(ROUTES.USER.DASHBOARD);
-  };
-
-  const handleCopyKey = (authKey: string) => {
-    navigator.clipboard.writeText(authKey);
-  };
-
-
-  const formatDate = (dateString: string | undefined) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('ko-KR');
-  };
-
-  // 발행된 키가 1개라도 있으면(대기/완료 포함) 신청 버튼은 숨김
-  const hasAnyKey = !!(openApiList?.authKeys && openApiList.authKeys.length > 0);
-
-  if (loading) {
-    return <LoadingSpinner loading={true} />;
-  }
 
   return (
-    <Box id={id} sx={{ p: SPACING.LARGE }}>
-      <Box id="openapi-management-header">
-        <PageHeader title="API 인증키 관리" onBack={handleBack} />
-      </Box>
-
-      {isError && (
-        <Box sx={{ mb: SPACING.ERROR_ALERT_BOTTOM }}>
-          <ErrorAlert 
-            error="인증키 목록을 불러오는 중 오류가 발생했습니다." 
-            onClose={() => {}}
-          />
-        </Box>
+    <li>
+      <div className="dc-key">
+        <div className="st"><Tag tone={state.tone}>{state.label}</Tag></div>
+        <div>
+          <h3>{item.keyName}</h3>
+          {state.kind === 'pending' ? (
+            <p className="dc-small">{item.keyRejectReason ? `사유: ${item.keyRejectReason}` : '승인되면 키가 표시됩니다.'}</p>
+          ) : (
+            <><code>{maskKey(item.authKey)}</code> <CopyButton text={item.authKey} label={`${item.keyName} 인증키`} /></>
+          )}
+        </div>
+        <div className="when">
+          {start || end ? <div>{start.replace(/-/g, '.')} ~ {end.replace(/-/g, '.')}</div> : <div>기간 제한 없음</div>}
+          {state.kind === 'active' && left !== null && <span className={left <= 7 ? 'soon' : undefined}>{left > 0 ? `${left}일 남음` : '오늘까지'}</span>}
+        </div>
+        <div className="acts">
+          {state.kind !== 'pending' && <button type="button" className="dc-btn sm" aria-expanded={open === 'extend'} onClick={() => toggle('extend')}>기간 연장<span className="dc-hide"> {item.keyName}</span></button>}
+          <button type="button" className="dc-btn sm" aria-expanded={open === 'delete'} onClick={() => toggle('delete')}>{removeLabel}<span className="dc-hide"> {item.keyName}</span></button>
+        </div>
+      </div>
+      {open === 'extend' && (
+        <div className="dc-panel">
+          <div>
+            <strong>{item.keyName} 기간 연장</strong>
+            <div style={{ marginTop: 12 }}><Segment label="연장 기간" items={[{ value: '90', label: '90일' }, { value: '365', label: '1년' }]} value={days} onChange={setDays} /></div>
+            <p aria-live="polite">연장하면 {korean(newEnd)}까지 쓸 수 있습니다.</p>
+            {error && <p className="dc-err" role="alert">{error}</p>}
+          </div>
+          <div className="dc-row">
+            <button type="button" className="dc-btn sm" onClick={() => setPanel(null)}>취소</button>
+            <button type="button" className="dc-btn sm pri" disabled={busy} onClick={() => run(() => extendUserOpenApi({ keyId: String(item.keyId) }, { startDt: start || today(), endDt: newEnd }), `${item.keyName} 키의 기간을 ${korean(newEnd)}까지 늘렸습니다.`)}>연장하기</button>
+          </div>
+        </div>
       )}
-
-      <ThemedCard>
-        {loading ? (
-          <Box sx={{ position: 'relative', minHeight: 400 }}>
-            <LoadingSpinner loading={true} />
-          </Box>
-        ) : isEmpty ? (
-          <CardContent>
-            <EmptyState message="발행된 인증키가 없습니다.">
-              <ThemedButton
-                id="apply-openapi-key-button"
-                variant="primary"
-                startIcon={<AddIcon />}
-                onClick={() => setCreateDialogOpen(true)}
-                buttonSize="cta"
-              >
-                인증키 신청
-              </ThemedButton>
-            </EmptyState>
-          </CardContent>
-        ) : (
-          <CardContent>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: SPACING.MEDIUM }}>
-             <Typography variant="h6" component="h2" sx={{ color: colors.text }}>
-              발행된 인증키
-            </Typography>
-          </Box>
-
-          {hasAnyKey ? (
-            <List sx={{ minHeight: 320 }}>
-              {openApiList!.authKeys.map((authKey) => (
-                <ListItem key={authKey.keyId} divider sx={{ alignItems: 'center' }}>
-                  {/* Middle: Key info on two lines with inline status chip */}
-                  <ListItemText
-                    primary={
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-                        <StatusChip kind={getOpenApiKeyStatus(authKey)} />
-                        <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                          {authKey.authKey}
-                        </Typography>
-                        <Tooltip title="복사">
-                          <IconButton
-                            id={`copy-key-${authKey.keyId}`}
-                            size="small"
-                            onClick={() => handleCopyKey(authKey.authKey)}
-                          >
-                            <CopyIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
-                    }
-                    secondary={
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, mt: 0.5 }}>
-                        <Typography variant="body2" color="text.secondary">
-                          유효기간: {formatDate(authKey.startDt)} ~ {formatDate(authKey.endDt)}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          생성일: {formatDate(authKey.createdAt)}
-                        </Typography>
-                      </Box>
-                    }
-                  />
-                  {/* Right: Actions */}
-                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', pl: 2 }}>
-                    {authKey.activeYn === 'Y' && (
-                      <>
-                        <ThemedButton
-                          id={`extend-key-${authKey.keyId}`}
-                          variant="outlined"
-                          size="small"
-                          startIcon={<ScheduleIcon />}
-                          onClick={() => {
-                            setSelectedKeyId(authKey.keyId);
-                            setExtendDialogOpen(true);
-                          }}
-                          buttonSize="cta"
-                        >
-                          기간연장
-                        </ThemedButton>
-                        <ThemedButton
-                          id={`delete-key-${authKey.keyId}`}
-                          variant="outlined"
-                          size="small"
-                          startIcon={<DeleteIcon />}
-                          onClick={() => {
-                            setSelectedKeyId(authKey.keyId);
-                            setDeleteDialogOpen(true);
-                          }}
-                          sx={{ color: colors.error }}
-                          buttonSize="cta"
-                        >
-                          삭제
-                        </ThemedButton>
-                      </>
-                    )}
-                  </Box>
-                </ListItem>
-              ))}
-            </List>
-          ) : null}
-          </CardContent>
-        )}
-      </ThemedCard>
-      {/* 신규 인증키 발행 다이얼로그 */}
-      <Dialog 
-        open={createDialogOpen} 
-        onClose={() => setCreateDialogOpen(false)} 
-        maxWidth="md" 
-        fullWidth
-        PaperProps={{
-          sx: {
-            minHeight: { xs: '60vh', md: '60vh' }
-          }
-        }}
-      >
-        <DialogTitle sx={{ fontWeight: 800, pb: 1.5 }}>
-          신규 인증키 신청
-          <Box sx={{ mt: 1, height: 2, background: `linear-gradient(90deg, ${alpha(muiTheme.palette.primary.main, 0.6)}, ${alpha(muiTheme.palette.primary.main, 0.2)}, ${alpha(muiTheme.palette.primary.main, 0.6)})`, borderRadius: 1 }} />
-        </DialogTitle>
-        <DialogContent sx={{ pt: 4 }}>
-          <TextField
-            id="key-name"
-            fullWidth
-            label="API 이름 (필수, 40자 이내)"
-            value={createForm.keyName}
-            onChange={(e) => setCreateForm(prev => ({ ...prev, keyName: e.target.value }))}
-            required
-            sx={{ mb: SPACING.EXTRA_LARGE + 1, mt: SPACING.MEDIUM }}
-            InputLabelProps={{ shrink: true, sx: { fontWeight: 700, fontSize: '1.1rem', color: 'text.primary' } }}
-            InputProps={{ sx: { minHeight: 68, '& .MuiInputBase-input': { py: 2 } } }}
-            inputProps={{ maxLength: 120 }}
-          />
-          <TextField
-            id="key-desc"
-            fullWidth
-            label="API 사용 목적 (필수, 200자 이내)"
-            value={createForm.keyDesc}
-            onChange={(e) => setCreateForm(prev => ({ ...prev, keyDesc: e.target.value }))}
-            required
-            multiline
-            rows={8}
-            sx={{ mb: SPACING.EXTRA_LARGE + 1 }}
-            InputLabelProps={{ shrink: true, sx: { fontWeight: 700, fontSize: '1.1rem', color: 'text.primary' } }}
-            inputProps={{ maxLength: 600 }}
-            helperText="키 발급 목적을 구체적으로 작성해 주세요. (예: 사용 서비스, 호출 빈도 등)"
-          />
-          <Box sx={{ display: 'flex', gap: SPACING.MEDIUM, mb: SPACING.EXTRA_LARGE + 1 }}>
-            <TextField
-              id="start-date"
-              label="시작일 (선택)"
-              type="date"
-              value={createForm.startDt}
-              onChange={(e) => setCreateForm(prev => ({ ...prev, startDt: e.target.value }))}
-              InputLabelProps={{ shrink: true, sx: { fontWeight: 700, fontSize: '1.1rem', color: 'text.primary' } }}
-              sx={{ flex: 1 }}
-            />
-            <TextField
-              id="end-date"
-              label="종료일 (선택)"
-              type="date"
-              value={createForm.endDt}
-              onChange={(e) => setCreateForm(prev => ({ ...prev, endDt: e.target.value }))}
-              InputLabelProps={{ shrink: true, sx: { fontWeight: 700, fontSize: '1.1rem', color: 'text.primary' } }}
-              sx={{ flex: 1 }}
-            />
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <ThemedButton
-              
-              variant="outlined"
-              onClick={() => {
-                const today = new Date();
-                const days90 = new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000);
-                setCreateForm(prev => ({
-                  ...prev,
-                  startDt: today.toISOString().split('T')[0],
-                  endDt: days90.toISOString().split('T')[0]
-                }));
-              }}
-            >
-              90일 설정
-            </ThemedButton>
-            <ThemedButton
-              
-              variant="outlined"
-              onClick={() => {
-                const today = new Date();
-                const days365 = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000);
-                setCreateForm(prev => ({
-                  ...prev,
-                  startDt: today.toISOString().split('T')[0],
-                  endDt: days365.toISOString().split('T')[0]
-                }));
-              }}
-            >
-              1년 설정
-            </ThemedButton>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <ThemedButton variant="text" onClick={() => setCreateDialogOpen(false)} buttonSize="cta" sx={{ minHeight: 52, px: 3, py: 1.75, fontSize: '1.05rem' }}>
-            취소
-          </ThemedButton>
-          <ThemedButton variant="primary" onClick={handleCreateKey} disabled={loading || !createForm.startDt || !createForm.endDt} buttonSize="cta" sx={{ minHeight: 52, px: 3, py: 1.75, fontSize: '1.05rem' }}>
-            신청
-          </ThemedButton>
-        </DialogActions>
-      </Dialog>
-
-      {/* 삭제 확인 다이얼로그 */}
-      <CommonDialog
-        open={deleteDialogOpen}
-        title="인증키 삭제 확인"
-        message="선택한 인증키를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
-        onClose={() => {
-          setDeleteDialogOpen(false);
-          setSelectedKeyId(null);
-        }}
-        onConfirm={handleDeleteKey}
-        showCancel={true}
-        confirmText="삭제"
-        cancelText="취소"
-      />
-      {/* 전역 토스트 사용 → 개별 렌더 불필요 */}
-      <ExtendKeyDialog 
-        open={extendDialogOpen}
-        onClose={() => setExtendDialogOpen(false)}
-        initialStartDt={openApiList?.authKeys.find(k=>k.keyId===selectedKeyId)?.startDt}
-        initialEndDt={openApiList?.authKeys.find(k=>k.keyId===selectedKeyId)?.endDt}
-        onConfirm={(range)=>{ handleExtendKey(range as UserOpenApiExtendReq); }}
-      />
-    </Box>
+      {open === 'delete' && (
+        <div className="dc-panel red">
+          <div>
+            <strong>{state.kind === 'pending' ? `${item.keyName} 신청을 지울까요?` : `${item.keyName} 키를 삭제할까요?`}</strong>
+            <p>{state.kind === 'pending' ? '지운 신청은 되돌릴 수 없습니다.' : '이 키로 보내는 요청이 모두 거절됩니다. 삭제한 키는 되돌릴 수 없습니다.'}</p>
+            {error && <p className="dc-err" role="alert">{error}</p>}
+          </div>
+          <div className="dc-row">
+            <button type="button" className="dc-btn sm" onClick={() => setPanel(null)}>닫기</button>
+            <button type="button" className="dc-btn sm del" disabled={busy} onClick={() => run(() => deleteUserOpenApi(item.keyId), state.kind === 'pending' ? '신청을 지웠습니다.' : `${item.keyName} 키를 삭제했습니다.`)}>{state.kind === 'pending' ? '신청 지우기' : '삭제하기'}</button>
+          </div>
+        </div>
+      )}
+    </li>
   );
-}; 
+}
+
+function ApplyForm({ onDone }: { onDone: (message: string) => void }) {
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [period, setPeriod] = useState<Period>('90');
+  const [from, setFrom] = useState(today);
+  const [to, setTo] = useState(() => addDays(today(), 90));
+  const [errors, setErrors] = useState<{ name?: string; desc?: string; period?: string; form?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const start = period === 'custom' ? from : today();
+  const end = period === 'custom' ? to : addDays(today(), Number(period));
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const next = {
+      name: !name.trim() ? 'API 이름을 적어 주세요.' : isValidApiKeyName(name) ? undefined : ALLOWED,
+      desc: !desc.trim() ? '사용 목적을 적어 주세요.' : isValidApiKeyDesc(desc) ? undefined : `쉼표나 괄호 같은 기호는 빼 주세요. ${ALLOWED}`,
+      period: start && end && end > start ? undefined : '종료일은 시작일보다 뒤여야 합니다.',
+    };
+    setErrors(next);
+    if (next.name || next.desc || next.period) {
+      window.setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    setBusy(true);
+    const response = await createUserOpenApi({ keyName: name.trim(), keyDesc: desc.trim(), startDt: start, endDt: end });
+    setBusy(false);
+    if (!response.success) {
+      handleApiResponse(response, undefined, (message) => setErrors({ form: message }));
+      return;
+    }
+    setName('');
+    setDesc('');
+    setPeriod('90');
+    onDone('신청했습니다. 담당자가 승인하면 이 목록에서 키를 확인할 수 있습니다.');
+  };
+
+  return (
+    <form className="dc-form box" onSubmit={submit} noValidate>
+      <Field label="API 이름" value={name} maxLength={NAME_MAX} placeholder="예: 편의시설 지도" count={`${name.length} / ${NAME_MAX}`} error={errors.name} onChange={(e: { target: { value: string } }) => setName(e.target.value)} />
+      <Field multiline label="사용 목적" value={desc} maxLength={DESC_MAX} placeholder="만들려는 서비스와 예상 호출 횟수를 적어 주세요." count={`${desc.length} / ${DESC_MAX}`} help={ALLOWED} error={errors.desc} onChange={(e: { target: { value: string } }) => setDesc(e.target.value)} />
+      <fieldset>
+        <legend>이용 기간</legend>
+        <Segment label="이용 기간" items={[{ value: '90', label: '90일' }, { value: '365', label: '1년' }, { value: 'custom', label: '직접 입력' }]} value={period} onChange={setPeriod} />
+        {period === 'custom' && (
+          <div className="dc-dates">
+            <Field label="시작일" type="date" value={from} onChange={(e: { target: { value: string } }) => setFrom(e.target.value)} />
+            <Field label="종료일" type="date" min={from} value={to} error={errors.period} onChange={(e: { target: { value: string } }) => setTo(e.target.value)} />
+          </div>
+        )}
+        {end && end > start && <p className="dc-sub" aria-live="polite" style={{ marginTop: 12, fontSize: 16 }}>{period === 'custom' ? `${korean(start)}부터 ` : '오늘부터 '}{korean(end)}까지 씁니다.</p>}
+      </fieldset>
+      {errors.form && <p className="dc-alert" role="alert">{errors.form}</p>}
+      <div className="dc-submit"><button type="submit" className="dc-btn pri" disabled={busy}>{busy ? '신청하는 중' : '신청하기'}</button></div>
+    </form>
+  );
+}
+
+export function OpenApiManagement() {
+  const { data, loading, error, reload } = useAsyncData(() => getUserOpenApiList({}));
+  const [panel, setPanel] = useState<Panel>(null);
+  const [message, setMessage] = useState('');
+  const keys = data?.authKeys ?? [];
+  // 인증키는 한 사람에 하나씩 발급한다. 목록을 불러오기 전에는 신청을 막지 않는다.
+  const canApply = keys.length === 0;
+
+  const changed = (text: string) => {
+    setMessage(text);
+    void reload();
+    const heading = document.getElementById('my-keys');
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'nearest' });
+  };
+
+  return (
+    <div className="dc-wrap">
+      <div className="dc-head">
+        <div><h1>인증키</h1><p>발급받은 키를 확인하고 기간을 관리합니다.</p></div>
+        {canApply && <Link className="dc-btn pri" to="#new">새 인증키 신청</Link>}
+      </div>
+      <section className="dc-keys">
+        <h2 id="my-keys" tabIndex={-1}>내 인증키 {data && <span>{keys.length}개</span>}</h2>
+        <p role="status" className="dc-okmsg" style={{ marginBottom: message ? 14 : 0 }}>{message}</p>
+        {keys.length > 0 ? (
+          <ul>{keys.map((item) => <KeyRow key={item.keyId} item={item} panel={panel} setPanel={setPanel} onChanged={changed} />)}</ul>
+        ) : (
+          <LoadState loading={loading} error={error} empty="쓸 수 있는 인증키가 없습니다. 아래에서 신청해 주세요." onRetry={reload} />
+        )}
+      </section>
+      <section className="dc-apply">
+        <div>
+          <h2 id="new">{canApply ? '새 인증키 신청' : '인증키 쓰는 방법'}</h2>
+          <p>{canApply ? '담당자가 사용 목적을 보고 승인합니다. 승인된 키는 위 목록에 나타납니다.' : '인증키는 한 사람에 하나씩 발급합니다. 다른 용도로 새로 신청하려면 지금 키를 먼저 삭제해 주세요.'}</p>
+          <p>인증키는 비밀번호처럼 다루세요. 앱이나 웹 화면의 코드에 넣지 말고 서버에 보관해야 합니다. 요청에 넣는 방법은 <Link className="dc-link" to={`${ROUTES.PUBLIC.START}#first`}>시작하기</Link>에 있습니다.</p>
+        </div>
+        {canApply ? (
+          <ApplyForm onDone={changed} />
+        ) : (
+          <div>
+            <RequestExample curl={`curl "${OPEN_API_SERVER_URL}/api/v1/emp/obligation/status" \\\n  -H "X-API-KEY: {발급받은 인증키}"`} js={`const res = await fetch(\n  '${OPEN_API_SERVER_URL}/api/v1/emp/obligation/status',\n  { headers: { 'X-API-KEY': '{발급받은 인증키}' } }\n);\nconst { data } = await res.json();`} />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

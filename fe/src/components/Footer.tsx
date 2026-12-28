@@ -33,7 +33,7 @@ export default function Footer() {
 					>
 						{/* Left: Brand title */}
 						<Box id="footer-left" sx={{ minWidth: 200, justifySelf: 'start' }}>
-							<Typography id="footer-brand-title" variant="h5" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.2, mt: 0.2 }}>
+							<Typography id="footer-brand-title" variant="h5" component="p" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.2, mt: 0.2 }}>
 								데이터로보는자립
 							</Typography>
 						</Box>
@@ -69,7 +69,7 @@ export default function Footer() {
 						id="footer-brand-image-wrap"
 						sx={{
 							position: 'absolute',
-							right: { xs: -8, md: 'max(-16px, calc((100vw - var(--content-max-width, 1600px)) / 40 - 24px))' },
+							right: 0,
 							bottom: 0,
 							transform: 'translateY(-30%)',
 							pointerEvents: 'none',
@@ -81,7 +81,7 @@ export default function Footer() {
 							component="img"
 							id="footer-brand-image"
 							src={`${import.meta.env.BASE_URL}iitp_cms_logo_img_2.png`}
-							alt="IITP Logo"
+							alt=""
 							sx={{ height: { xs: 80, md: 160 }, width: 'auto', opacity: 0.95, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.25))' }}
 						/>
 					</Box>

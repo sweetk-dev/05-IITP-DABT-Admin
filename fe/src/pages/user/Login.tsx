@@ -1,139 +1,75 @@
-import { Box } from '@mui/material';
-import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import LoginForm from '../../components/LoginForm';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import ErrorAlert from '../../components/ErrorAlert';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { isValidEmail } from '@iitp-dabt/common';
 import { loginUser } from '../../api';
-import { ROUTES } from '../../routes';
+import { Field } from '../../components/user/ui';
+import { ROUTES, RouteUtils } from '../../routes';
 import { isUserAuthenticated } from '../../store/auth';
 import { clearLoginInfoByType } from '../../store/user';
-// import { getThemeColors } from '../../theme';
 import { handleApiResponse } from '../../utils/apiResponseHandler';
 
-// 기본 로그인 정보 (개발/테스트용)
-//const DEFAULT_LOGIN_EMAIL = '';
-//const DEFAULT_LOGIN_PASSWORD = '';
+type FromState = { from?: string | { pathname: string; search?: string; hash?: string } } | null;
+
+/** 로그인 전에 보려던 화면. 만료로 돌아온 경우에는 세션에 저장한 주소를 먼저 쓴다. */
+function takeReturnPath(state: FromState): string {
+  const saved = sessionStorage.getItem('returnTo');
+  sessionStorage.removeItem('returnTo');
+  if (saved) return RouteUtils.getRelativePath(saved);
+  const from = state?.from;
+  if (typeof from === 'string') return from;
+  if (from) return `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
+  return ROUTES.USER.OPEN_API_MANAGEMENT;
+}
 
 export default function Login() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isRedirecting, setIsRedirecting] = useState(false);
-  // const theme = 'user' as const;
   const navigate = useNavigate();
   const location = useLocation();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const state = location.state as FromState & { registered?: boolean };
 
-  // 로그인된 사용자 체크 및 리다이렉트
   useEffect(() => {
-    if (isUserAuthenticated()) {
-      setIsRedirecting(true);
-      // 이전 페이지(from)가 있으면 해당 페이지로, 없으면 홈으로
-      const fromState = (location.state as any)?.from;
-      let targetPath = typeof fromState === 'string' 
-        ? fromState 
-        : (fromState?.pathname as string | undefined);
-      
-      // 세션에 저장된 returnTo 우선 복구
-      try {
-        const saved = sessionStorage.getItem('returnTo');
-        if (saved) {
-          targetPath = saved;
-          sessionStorage.removeItem('returnTo');
-        }
-      } catch (e) { console.debug('[ignored]', e); }
-      
-      navigate(targetPath || ROUTES.PUBLIC.HOME, { replace: true });
-    }
-  }, [navigate, location.state]);
+    if (isUserAuthenticated()) navigate(takeReturnPath(state), { replace: true });
+    // 들어올 때 한 번만 확인한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // 🔽 로그인 처리 콜백
-  const handleLogin = async (email: string, password: string) => {
-    setLoading(true);
-    setError(null);
-    
-    // User 로그인 시 기존 Admin 정보 정리 (User 우선권 확보)
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const next = {
+      email: isValidEmail(email.trim()) ? undefined : '이메일 형식으로 입력해 주세요.',
+      password: password ? undefined : '비밀번호를 입력해 주세요.',
+    };
+    setErrors(next);
+    if (next.email || next.password) {
+      window.setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    setBusy(true);
     clearLoginInfoByType('A');
-
-    try {
-      const res = await loginUser({ email, password });
-      
-      // handleApiResponse를 사용하여 에러 코드별 자동 처리
-      handleApiResponse(res, 
-        () => {
-          // 로그인 성공 시 이전 페이지(from)로 이동. 문자열 또는 Location 객체 모두 지원
-          const fromState = (location.state as any)?.from;
-          let targetPath = typeof fromState === 'string' 
-            ? fromState 
-            : (fromState?.pathname as string | undefined);
-          // 세션에 저장된 returnTo 우선 복구
-          try {
-            const saved = sessionStorage.getItem('returnTo');
-            if (saved) {
-              targetPath = saved;
-              sessionStorage.removeItem('returnTo');
-            }
-          } catch (e) { console.debug('[ignored]', e); }
-          // 사용자 로그인 성공 시 명시적으로 사용자 대시보드로 이동
-          navigate(targetPath || '/dashbd', { replace: true });
-        },
-        (errorMessage) => {
-          setError(errorMessage);
-        }
-      );
-    } catch (err) {
-      console.error('Login error:', err);
-      setError('로그인 중 오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-      setLoading(false);
-    }
+    const response = await loginUser({ email: email.trim(), password });
+    setBusy(false);
+    handleApiResponse(
+      response,
+      () => navigate(takeReturnPath(state), { replace: true }),
+      (message) => setErrors({ form: message })
+    );
   };
 
-  // 이미 로그인된 사용자는 리다이렉트 중이므로 로딩 표시
-  if (isRedirecting) {
-    return (
-      <Box id="login-page" sx={{
-        minHeight: '80vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        position: 'relative',
-      }}>
-        <LoadingSpinner loading={true} />
-      </Box>
-    );
-  }
-
   return (
-    <Box id="login-page" sx={{
-      minHeight: '80vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      bgcolor: 'background.default',
-      position: 'relative',
-    }}>
-      <Box sx={{
-        position: 'relative',
-        width: '100%',
-        maxWidth: 400,
-      }}>
-        <ErrorAlert 
-          error={error}
-          onClose={() => setError(null)}
-        />
-        
-        <LoginForm 
-          showRegisterButton={true} 
-          onSubmit={handleLogin}
-          loading={loading}
-          // defaultEmail={DEFAULT_LOGIN_EMAIL}
-          // defaultPassword={DEFAULT_LOGIN_PASSWORD}
-        />
-        
-        <LoadingSpinner loading={loading} />
-      </Box>
-      
-    </Box>
+    <div className="dc-wrap dc-form-page">
+      <h1>로그인</h1>
+      <p className="dc-lead">{state?.registered ? '가입했습니다. 가입한 이메일로 로그인해 주세요.' : '인증키 신청과 문의에는 로그인이 필요합니다.'}</p>
+      <form className="dc-form" onSubmit={submit} noValidate>
+        <Field label="이메일" type="email" autoComplete="username" value={email} error={errors.email} onChange={(e: { target: { value: string } }) => setEmail(e.target.value)} />
+        <Field label="비밀번호" type="password" autoComplete="current-password" value={password} error={errors.password} onChange={(e: { target: { value: string } }) => setPassword(e.target.value)} />
+        {errors.form && <p className="dc-alert" role="alert">{errors.form}</p>}
+        <div className="dc-submit"><button type="submit" className="dc-btn pri" disabled={busy}>{busy ? '로그인하는 중' : '로그인'}</button></div>
+      </form>
+      <p className="end">계정이 없으면 <Link className="dc-link" to={ROUTES.PUBLIC.REGISTER}>회원가입</Link>을 해 주세요.</p>
+    </div>
   );
 }
